@@ -1,74 +1,94 @@
 {
   "characters": [
     {
-      "id": 10000116,
-      "name_ko": "이네파",
-      "name_en": "Ineffa",
+      "id": 10000133,
+      "name_ko": "산드로네",
+      "name_en": "Sandrone",
       "rarity": 5,
-      "element": "ELECTRO",
-      "talentArea": "NATLAN",
-      "talentDay": "WED_SAT",
-      "icon": "icon_ineffa.png"
-    },
-    {
-      "id": 10000119,
-      "name_ko": "라우마",
-      "name_en": "Lauma",
-      "rarity": 5,
-      "element": "DENDRO",
+      "element": "CRYO",
       "talentArea": "NODKRAI",
-      "talentDay": "MON_THU",
-      "icon": "icon_lauma.png"
+      "talentDay": "WED_SAT",
+      "icon": "icon_sandrone.png"
     },
     {
-      "id": 10000120,
-      "name_ko": "플린스",
-      "name_en": "Flins",
+      "id": 10000150,
+      "name_ko": "오데트",
+      "name_en": "Odette",
+      "rarity": 5,
+      "element": "CRYO",
+      "talentArea": "SNEZHNAYA",
+      "talentDay": "MON_THU",
+      "icon": "icon_odette.png"
+    },
+    {
+      "id": 10000148,
+      "name_ko": "알료샤",
+      "name_en": "Alyosha",
+      "rarity": 4,
+      "element": "ELECTRO",
+      "talentArea": "SNEZHNAYA",
+      "talentDay": "TUE_FRI",
+      "icon": "icon_alyosha.png"
+    },
+    {
+      "id": 10000143,
+      "name_ko": "베스나",
+      "name_en": "Vesna",
+      "rarity": 5,
+      "element": "ANEMO",
+      "talentArea": "SNEZHNAYA",
+      "talentDay": "WED_SAT",
+      "icon": "icon_vesna.png"
+    },
+    {
+      "id": 10000140,
+      "name_ko": "보댜니차",
+      "name_en": "Vodyanitsa",
       "rarity": 5,
       "element": "HYDRO",
-      "talentArea": "NODKRAI",
-      "talentDay": "WED_SAT",
-      "icon": "icon_flins.png"
+      "talentArea": "SNEZHNAYA",
+      "talentDay": "TUE_FRI",
+      "icon": "icon_vodyanitsa.png"
     },
     {
-      "id": 10000121,
-      "name_ko": "아이노",
-      "name_en": "Aino",
+      "id": 10000136,
+      "name_ko": "미탸",
+      "name_en": "Mitya",
+      "rarity": 5,
+      "element": "ELECTRO",
+      "talentArea": "SNEZHNAYA",
+      "talentDay": "MON_THU",
+      "icon": "icon_mitya.png"
+    },
+    {
+      "id": 10000137,
+      "name_ko": "발레리",
+      "name_en": "Valeriy",
       "rarity": 4,
       "element": "ELECTRO",
-      "talentArea": "NODKRAI",
-      "talentDay": "TUE_FRI",
-      "icon": "icon_aino.png"
-    },
-    {
-      "id": 10000122,
-      "name_ko": "네페르",
-      "name_en": "Nefer",
-      "rarity": 5,
-      "element": "DENDRO",
-      "talentArea": "NODKRAI",
-      "talentDay": "TUE_FRI",
-      "icon": "icon_nefer.png"
-    },
-    {
-      "id": 10000123,
-      "name_ko": "두린",
-      "name_en": "Durin",
-      "rarity": 5,
-      "element": "PYRO",
-      "talentArea": "MONDSTADT",
+      "talentArea": "SNEZHNAYA",
       "talentDay": "WED_SAT",
-      "icon": "icon_durin.png"
+      "icon": "icon_valeriy.png"
     },
     {
-      "id": 10000124,
-      "name_ko": "야호다",
-      "name_en": "Jahoda",
-      "rarity": 4,
-      "element": "ANEMO",
-      "talentArea": "NODKRAI",
+      "id": 10000149,
+      "name_ko": "아나스타샤",
+      "name_en": "Anastasya",
+      "rarity": 5,
+      "element": "CRYO",
+      "talentArea": "SNEZHNAYA",
+      "talentDay": "MON_THU",
+      "icon": "icon_anastasya.png"
+    },
+    {
+      "id": 10000147,
+      "name_ko": "다니카",
+      "name_en": "Danica",
+      "rarity": 5,
+      "element": "ELECTRO",
+      "talentArea": "SNEZHNAYA",
       "talentDay": "WED_SAT",
-      "icon": "icon_jahoda.png"
+      "icon": "icon_danica.png"
     }
   ]
 }

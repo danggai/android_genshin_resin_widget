@@ -14,6 +14,7 @@ import danggai.domain.local.DailyNoteSettings
 import danggai.domain.preference.repository.PreferenceManagerRepository
 import danggai.domain.resource.repository.ResourceProviderRepository
 import danggai.domain.util.Constant
+import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 import java.util.*
@@ -52,6 +53,19 @@ class MainViewModel @Inject constructor(
     var sfNotiWeeklyYetDay = MutableStateFlow(Calendar.SUNDAY)
     var sfNotiWeeklyYetTime = MutableStateFlow(21)
 
+    val sfEnableNotiDailyYetHonkaiSr = MutableStateFlow(false)
+    val sfEnableNotiWeeklyYetHonkaiSr = MutableStateFlow(false)
+
+    val sfEnableNotiDailyYetZZZ = MutableStateFlow(false)
+    val sfEnableNotiWeeklyYetZZZ = MutableStateFlow(false)
+
+    val sfEnableNotiReserveFullHonkaiSr = MutableStateFlow(false)
+    val sfEnableNotiPeriodScoreHonkaiSr = MutableStateFlow(false)
+    val sfEnableNotiMemberClaimZZZ = MutableStateFlow(false)
+    val sfEnableNotiMemberExpireZZZ = MutableStateFlow(false)
+    val sfNotiMemberExpireDaysZZZ = MutableStateFlow(3)
+    val sfEnableNotiCafeZZZ = MutableStateFlow(false)
+
     val sfEnableNotiEach40TrailPower = MutableStateFlow(false)
     val sfEnableNoti230TrailPower = MutableStateFlow(false)
     val sfEnableNotiCustomTrailPower = MutableStateFlow(false)
@@ -68,6 +82,68 @@ class MainViewModel @Inject constructor(
 
     val sfDeleteAccount = MutableSharedFlow<Account>()
     val sfShowDialogDailyWeeklyYet = MutableSharedFlow<Boolean>()
+    val sfShowDialogCustomNoti = MutableSharedFlow<CustomNotiType>()
+
+    val sfExpandGenshin = MutableStateFlow(true)
+    val sfExpandHonkaiSr = MutableStateFlow(true)
+    val sfExpandZZZ = MutableStateFlow(true)
+    val sfExpandCheckIn = MutableStateFlow(true)
+
+    private data class GameUsage(
+        val genshin: Boolean,
+        val honkaiSr: Boolean,
+        val zzz: Boolean,
+        val checkIn: Boolean
+    )
+
+    init {
+        viewModelScope.launch {
+            accountDao.selectAllAccountFlow()
+                .map { getGameUsage(it) }
+                .distinctUntilChanged()
+                .collect {
+                    sfExpandGenshin.value = it.genshin
+                    sfExpandHonkaiSr.value = it.honkaiSr
+                    sfExpandZZZ.value = it.zzz
+                    sfExpandCheckIn.value = it.checkIn
+                }
+        }
+    }
+
+    private fun getGameUsage(accountList: List<Account>): GameUsage =
+        GameUsage(
+            genshin = accountList.any { !it.genshin_uid.contains("-") },
+            honkaiSr = accountList.any { it.honkai_sr_uid.isNotEmpty() },
+            zzz = accountList.any { it.zzz_uid.isNotEmpty() },
+            checkIn = accountList.any {
+                it.enable_genshin_checkin || it.enable_honkai3rd_checkin ||
+                        it.enable_honkai_sr_checkin || it.enable_zzz_checkin
+            }
+        )
+
+    fun onClickToggleGenshin() {
+        sfExpandGenshin.value = !sfExpandGenshin.value
+    }
+
+    fun onClickToggleHonkaiSr() {
+        sfExpandHonkaiSr.value = !sfExpandHonkaiSr.value
+    }
+
+    fun onClickToggleZZZ() {
+        sfExpandZZZ.value = !sfExpandZZZ.value
+    }
+
+    fun onClickToggleCheckIn() {
+        sfExpandCheckIn.value = !sfExpandCheckIn.value
+    }
+    init {
+        observeAutoSave()
+    }
+
+    /* 이전 버전에서 저장된 설정에는 새 항목이 없어 0으로 읽히므로 기본값으로 대체 */
+
+
+    private fun daysOrDefault(days: Int): Int = if (days == 0) 3 else days
 
     fun initUI() {
         preference.getDailyNoteSettings().let {
@@ -96,6 +172,20 @@ class MainViewModel @Inject constructor(
             sfEnableNoti230Battery.value = it.noti230Battery
             sfEnableNotiCustomBattery.value = it.notiCustomBattery
             sfCustomNotiBattery.value = if (it.customBattery != 0) it.customBattery.toString() else ""
+
+            sfEnableNotiDailyYetHonkaiSr.value = it.notiDailyYetHonkaiSr
+            sfEnableNotiWeeklyYetHonkaiSr.value = it.notiWeeklyYetHonkaiSr
+
+            sfEnableNotiDailyYetZZZ.value = it.notiDailyYetZZZ
+            sfEnableNotiWeeklyYetZZZ.value = it.notiWeeklyYetZZZ
+
+            sfEnableNotiReserveFullHonkaiSr.value = it.notiReserveFullHonkaiSr
+            sfEnableNotiPeriodScoreHonkaiSr.value = it.notiPeriodScoreHonkaiSr
+
+            sfEnableNotiMemberClaimZZZ.value = it.notiMemberClaimZZZ
+            sfEnableNotiMemberExpireZZZ.value = it.notiMemberExpireZZZ
+            sfNotiMemberExpireDaysZZZ.value = daysOrDefault(it.notiMemberExpireDaysZZZ)
+            sfEnableNotiCafeZZZ.value = it.notiCafeZZZ
         }
 
         preference.getCheckInSettings().let {
@@ -113,68 +203,177 @@ class MainViewModel @Inject constructor(
         }
     }
 
-    fun onClickSave() {
-        log.e()
-
-        /* 커스텀 알림에 사용 할 스테미나를 Int화 및 핸들링하는 함수 */
-        fun stringToIntCustomStamina(targetStringFlow: MutableStateFlow<String>, maxStamina: Int): Int {
-            return try {
-                val stamina = targetStringFlow.value.toIntOrNull()
-
-                when {
-                    stamina == null || stamina < 0 -> 0
-                    stamina > maxStamina -> {
-                        targetStringFlow.value = maxStamina.toString()
-                        maxStamina
-                    }
-                    else -> stamina
-                }
-            } catch (e: Exception) { 0 }
+    @OptIn(FlowPreview::class)
+    private fun observeAutoSave() {
+        viewModelScope.launch {
+            merge(
+                sfCustomNotiResin,
+                sfCustomNotiTrailPower,
+                sfCustomNotiBattery,
+                sfEnableNotiDailyYetHonkaiSr,
+                sfEnableNotiWeeklyYetHonkaiSr,
+                sfEnableNotiDailyYetZZZ,
+                sfEnableNotiWeeklyYetZZZ,
+                sfEnableNotiReserveFullHonkaiSr,
+                sfEnableNotiPeriodScoreHonkaiSr,
+                sfEnableNotiMemberClaimZZZ,
+                sfEnableNotiMemberExpireZZZ,
+                sfNotiMemberExpireDaysZZZ,
+                sfEnableNotiCafeZZZ,
+                sfAutoRefreshPeriod,
+                sfEnableNotiEach40Resin,
+                sfEnableNoti140Resin,
+                sfEnableNotiCustomResin,
+                sfEnableNotiExpeditionDone,
+                sfEnableNotiHomeCoinFull,
+                sfEnableNotiParamReach,
+                sfEnableNotiDailyYet,
+                sfNotiDailyYetTime,
+                sfEnableNotiWeeklyYet,
+                sfNotiWeeklyYetDay,
+                sfNotiWeeklyYetTime,
+                sfEnableNotiEach40TrailPower,
+                sfEnableNoti230TrailPower,
+                sfEnableNotiCustomTrailPower,
+                sfEnableNotiHonkaiSrExpeditionDone,
+                sfEnableNotiEach40Battery,
+                sfEnableNotiEach60Battery,
+                sfEnableNoti230Battery,
+                sfEnableNotiCustomBattery,
+                sfEnableNotiCheckinSuccess,
+                sfEnableNotiCheckinFailed,
+            )
+                .debounce(500L)
+                .collect { saveIfChanged() }
         }
+    }
 
+    /* 커스텀 알림에 사용 할 스테미나를 Int화 및 핸들링하는 함수 */
+    private fun stringToIntCustomStamina(targetStringFlow: MutableStateFlow<String>, maxStamina: Int): Int {
+        return try {
+            val stamina = targetStringFlow.value.toIntOrNull()
+
+            when {
+                stamina == null || stamina < 0 -> 0
+                stamina > maxStamina -> {
+                    targetStringFlow.value = maxStamina.toString()
+                    maxStamina
+                }
+                else -> stamina
+            }
+        } catch (e: Exception) { 0 }
+    }
+
+    private fun makeDailyNoteSettings(): DailyNoteSettings {
         val customNotiResin: Int = stringToIntCustomStamina(sfCustomNotiResin, Constant.MAX_RESIN)
         val customNotiTrailPower: Int = stringToIntCustomStamina(sfCustomNotiTrailPower, Constant.MAX_TRAILBLAZE_POWER)
         val customNotiBattery: Int = stringToIntCustomStamina(sfCustomNotiBattery, Constant.MAX_BATTERY)
 
-        preference.setDailyNoteSettings(
-            DailyNoteSettings(
-                sfAutoRefreshPeriod.value,
+        return DailyNoteSettings(
+            sfAutoRefreshPeriod.value,
 
-                sfEnableNotiEach40Resin.value,
-                sfEnableNoti140Resin.value,
-                sfEnableNotiCustomResin.value,
-                customNotiResin,
-                sfEnableNotiExpeditionDone.value,
-                sfEnableNotiHomeCoinFull.value,
-                sfEnableNotiParamReach.value,
-                sfEnableNotiDailyYet.value,
-                sfNotiDailyYetTime.value,
-                sfEnableNotiWeeklyYet.value,
-                sfNotiWeeklyYetDay.value,
-                sfNotiWeeklyYetTime.value,
+            sfEnableNotiEach40Resin.value,
+            sfEnableNoti140Resin.value,
+            sfEnableNotiCustomResin.value,
+            customNotiResin,
+            sfEnableNotiExpeditionDone.value,
+            sfEnableNotiHomeCoinFull.value,
+            sfEnableNotiParamReach.value,
+            sfEnableNotiDailyYet.value,
+            sfNotiDailyYetTime.value,
+            sfEnableNotiWeeklyYet.value,
+            sfNotiWeeklyYetDay.value,
+            sfNotiWeeklyYetTime.value,
 
-                sfEnableNotiEach40TrailPower.value,
-                sfEnableNoti230TrailPower.value,
-                sfEnableNotiCustomTrailPower.value,
-                customNotiTrailPower,
-                sfEnableNotiHonkaiSrExpeditionDone.value,
+            sfEnableNotiEach40TrailPower.value,
+            sfEnableNoti230TrailPower.value,
+            sfEnableNotiCustomTrailPower.value,
+            customNotiTrailPower,
+            sfEnableNotiHonkaiSrExpeditionDone.value,
 
-                sfEnableNotiEach40Battery.value,
-                sfEnableNotiEach60Battery.value,
-                sfEnableNoti230Battery.value,
-                sfEnableNotiCustomBattery.value,
-                customNotiBattery,
-            )
+            sfEnableNotiEach40Battery.value,
+            sfEnableNotiEach60Battery.value,
+            sfEnableNoti230Battery.value,
+            sfEnableNotiCustomBattery.value,
+            customNotiBattery,
+
+            sfEnableNotiDailyYetHonkaiSr.value,
+            sfEnableNotiWeeklyYetHonkaiSr.value,
+
+            sfEnableNotiDailyYetZZZ.value,
+            sfEnableNotiWeeklyYetZZZ.value,
+
+            sfEnableNotiReserveFullHonkaiSr.value,
+            sfEnableNotiPeriodScoreHonkaiSr.value,
+            sfEnableNotiMemberClaimZZZ.value,
+            sfEnableNotiMemberExpireZZZ.value,
+            sfNotiMemberExpireDaysZZZ.value,
+            sfEnableNotiCafeZZZ.value,
+        )
+    }
+
+    private fun makeCheckInSettings() =
+        CheckInSettings(
+            sfEnableNotiCheckinSuccess.value,
+            sfEnableNotiCheckinFailed.value
         )
 
-        preference.setCheckInSettings(
-            CheckInSettings(
-                sfEnableNotiCheckinSuccess.value,
-                sfEnableNotiCheckinFailed.value
-            )
-        )
+    fun saveIfChanged() {
+        val dailyNoteSettings = makeDailyNoteSettings()
+        val checkInSettings = makeCheckInSettings()
+        val savedDailyNoteSettings = preference.getDailyNoteSettings()
 
-        makeToast(resource.getString(R.string.msg_toast_save_done))
+        if (dailyNoteSettings == savedDailyNoteSettings &&
+            checkInSettings == preference.getCheckInSettings()
+        ) return
+
+        log.e()
+        preference.setDailyNoteSettings(dailyNoteSettings)
+        preference.setCheckInSettings(checkInSettings)
+
+        if (dailyNoteSettings.autoRefreshPeriod != savedDailyNoteSettings.autoRefreshPeriod) {
+            sendEvent(Event.StartShutRefreshWorker(true))
+        }
+    }
+
+    private fun getCustomNotiEnableFlow(type: CustomNotiType): MutableStateFlow<Boolean> =
+        when (type) {
+            CustomNotiType.RESIN -> sfEnableNotiCustomResin
+            CustomNotiType.TRAIL_POWER -> sfEnableNotiCustomTrailPower
+            CustomNotiType.BATTERY -> sfEnableNotiCustomBattery
+        }
+
+    private fun getCustomNotiValueFlow(type: CustomNotiType): MutableStateFlow<String> =
+        when (type) {
+            CustomNotiType.RESIN -> sfCustomNotiResin
+            CustomNotiType.TRAIL_POWER -> sfCustomNotiTrailPower
+            CustomNotiType.BATTERY -> sfCustomNotiBattery
+        }
+
+    fun getCustomNotiValue(type: CustomNotiType): String = getCustomNotiValueFlow(type).value
+
+    fun onClickCustomNoti(type: CustomNotiType) {
+        if (getCustomNotiEnableFlow(type).value) sfShowDialogCustomNoti.emitInVmScope(type)
+    }
+
+    fun confirmCustomNoti(type: CustomNotiType, input: String) {
+        val value = input.toIntOrNull()?.coerceAtMost(type.max)
+
+        if (value == null || value <= 0) {
+            cancelCustomNoti(type)
+            return
+        }
+
+        getCustomNotiValueFlow(type).value = value.toString()
+        getCustomNotiEnableFlow(type).value = true
+    }
+
+    fun cancelCustomNoti(type: CustomNotiType) {
+        getCustomNotiEnableFlow(type).value = false
+    }
+    fun onClickAddWidget() {
+        log.e()
+        sendEvent(Event.ShowAddWidgetDialog())
     }
 
     fun onClickCheckIn() {
@@ -219,6 +418,10 @@ class MainViewModel @Inject constructor(
         log.e()
         sendEvent(Event.ChangeLanguage())
     }
+
+    fun timeStringToInt(time: String): Int = DayTimeMapper.timeStringToInt(resource, time)
+
+    fun weekOfDayStringToInt(day: String): Int = DayTimeMapper.weekOfDayStringToInt(resource, day)
 
     fun setDailyCommissionNotiTime(time: String) {
         log.e(time)

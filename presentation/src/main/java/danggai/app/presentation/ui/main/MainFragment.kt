@@ -1,19 +1,30 @@
 package danggai.app.presentation.ui.main
 
+import android.Manifest
+import android.animation.LayoutTransition
 import android.app.NotificationManager
+import android.appwidget.AppWidgetManager
+import android.appwidget.AppWidgetProvider
+import android.content.ComponentName
 import android.content.Context
 import android.content.DialogInterface
 import android.content.Intent
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.text.InputFilter
+import android.text.InputType
 import android.os.PowerManager
 import android.provider.Settings
 import android.view.View
+import android.view.WindowManager
 import android.widget.AdapterView
 import android.widget.ArrayAdapter
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.LayoutRes
 import androidx.appcompat.app.AlertDialog
+import androidx.appcompat.widget.AppCompatEditText
+import androidx.appcompat.widget.AppCompatSpinner
 import androidx.fragment.app.activityViewModels
 import androidx.work.WorkInfo
 import androidx.work.WorkManager
@@ -29,6 +40,15 @@ import danggai.app.presentation.extension.repeatOnLifeCycleStarted
 import danggai.app.presentation.ui.cookie.CookieWebViewActivity
 import danggai.app.presentation.ui.design.WidgetDesignActivity
 import danggai.app.presentation.ui.newaccount.NewHoyolabAccountActivity
+import danggai.app.presentation.ui.widget.BatteryWidget
+import danggai.app.presentation.ui.widget.DetailWidget
+import danggai.app.presentation.ui.widget.HKSRDetailWidget
+import danggai.app.presentation.ui.widget.MiniWidget
+import danggai.app.presentation.ui.widget.ResinWidget
+import danggai.app.presentation.ui.widget.ResinWidgetResizable
+import danggai.app.presentation.ui.widget.TalentWidget
+import danggai.app.presentation.ui.widget.TrailPowerWidget
+import danggai.app.presentation.ui.widget.ZZZDetailWidget
 import danggai.app.presentation.util.CommonFunction
 import danggai.app.presentation.util.DayTimeMapper
 import danggai.app.presentation.util.Event
@@ -37,6 +57,7 @@ import danggai.app.presentation.util.log
 import danggai.app.presentation.worker.CheckInWorker
 import danggai.app.presentation.worker.RefreshWorker
 import danggai.domain.util.Constant
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 import java.util.Locale
 
@@ -54,6 +75,11 @@ class MainFragment : BindingFragment<FragmentMainBinding, MainViewModel>() {
 
     private val mVM: MainViewModel by activityViewModels()
     private lateinit var mAdView: AdView
+
+    private val notiPermissionLauncher =
+        registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+            if (!granted) openNotificationSettings()
+        }
 
     private val weeklyDaySpinnerAdapter by lazy {
         ArrayAdapter.createFromResource(
@@ -147,6 +173,8 @@ class MainFragment : BindingFragment<FragmentMainBinding, MainViewModel>() {
             initAd()
 
         initSf()
+        binding.main.layoutTransition?.enableTransitionType(LayoutTransition.CHANGING)
+
         initUi()
 
         notificationPermisisonCheck()
@@ -191,13 +219,6 @@ class MainFragment : BindingFragment<FragmentMainBinding, MainViewModel>() {
                     log.e("talent worker ${it.id} state -> ${it.state}")
             }
 
-        when (mVM.sfAutoRefreshPeriod.value) {
-            15L -> binding.rb15m.isChecked = true
-            30L -> binding.rb30m.isChecked = true
-            60L, 120L -> binding.rb1h.isChecked = true
-            else -> binding.rbDisable.isChecked = true
-        }
-
         // Adapter, Selection 순으로 적용해야 초기 값이 적용 됨
         binding.spWeeklyYetNotiDay.adapter = weeklyDaySpinnerAdapter
         binding.spWeeklyYetNotiDay.setSelection(
@@ -219,8 +240,36 @@ class MainFragment : BindingFragment<FragmentMainBinding, MainViewModel>() {
                 DayTimeMapper.timeIntToString(requireContext(), mVM.sfNotiDailyYetTime.value)
             )
         )
+
+
+
+        setUpExpireDaysSpinner(binding.spMemberExpireNotiDaysZzz, mVM.sfNotiMemberExpireDaysZZZ)
     }
 
+    private fun setUpExpireDaysSpinner(spinner: AppCompatSpinner, daysFlow: MutableStateFlow<Int>) {
+        val adapter = ArrayAdapter.createFromResource(
+            requireContext(),
+            R.array.expire_days,
+            R.layout.text_spinner
+        )
+        adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
+
+        val daysOptions = listOf(1, 3, 7)
+        spinner.adapter = adapter
+        spinner.setSelection(daysOptions.indexOf(daysFlow.value).coerceAtLeast(0))
+        spinner.onItemSelectedListener = object : AdapterView.OnItemSelectedListener {
+            override fun onItemSelected(
+                parent: AdapterView<*>?,
+                view: View?,
+                position: Int,
+                id: Long,
+            ) {
+                daysFlow.value = daysOptions[position]
+            }
+
+            override fun onNothingSelected(parent: AdapterView<*>?) {}
+        }
+    }
     private fun initSf() {
         viewLifecycleOwner.repeatOnLifeCycleStarted {
             launch {
@@ -271,6 +320,9 @@ class MainFragment : BindingFragment<FragmentMainBinding, MainViewModel>() {
                 }
             }
 
+            launch {
+                mVM.sfShowDialogCustomNoti.collect { showCustomNotiDialog(it) }
+            }
             launch {
                 mVM.sfNotiWeeklyYetDay.collect {
                     binding.spWeeklyYetNotiDay.setSelection(
@@ -345,6 +397,12 @@ class MainFragment : BindingFragment<FragmentMainBinding, MainViewModel>() {
         else notificationManager.areNotificationsEnabled()
     }
 
+    private fun openNotificationSettings() {
+        val intent = Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+        intent.putExtra(Settings.EXTRA_APP_PACKAGE, requireContext().packageName)
+        startActivity(intent)
+    }
+
     private fun notificationPermisisonCheck() {
         log.e()
         val currentTime = System.currentTimeMillis()
@@ -365,13 +423,7 @@ class MainFragment : BindingFragment<FragmentMainBinding, MainViewModel>() {
                             .setCancelable(false)
                             .setPositiveButton(R.string.apply) { dialog, whichButton ->
                                 log.e()
-                                // 알림 권한이 없는 경우 권한 요청
-                                val intent = Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
-                                intent.putExtra(
-                                    Settings.EXTRA_APP_PACKAGE,
-                                    requireContext().packageName
-                                )
-                                startActivity(intent)
+                                notiPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
                             }
                             .setNegativeButton(R.string.not_show_today) { dialog, whichButton ->
                                 log.e()
@@ -439,6 +491,89 @@ class MainFragment : BindingFragment<FragmentMainBinding, MainViewModel>() {
         mAdView.loadAd(adRequest)
     }
 
+    override fun onPause() {
+        super.onPause()
+        mVM.saveIfChanged()
+    }
+
+    private fun showCustomNotiDialog(type: CustomNotiType) {
+        val context = requireContext()
+
+        val unitRes = when (type) {
+            CustomNotiType.RESIN -> R.string.resin
+            CustomNotiType.TRAIL_POWER -> R.string.trailblaze_power
+            CustomNotiType.BATTERY -> R.string.battery
+        }
+
+        val editText = AppCompatEditText(context).apply {
+            inputType = InputType.TYPE_CLASS_NUMBER
+            filters = arrayOf(InputFilter.LengthFilter(4))
+            hint = type.max.toString()
+            setText(mVM.getCustomNotiValue(type))
+            selectAll()
+            setPadding(60, 30, 60, 30)
+        }
+
+        val dialog = AlertDialog.Builder(context)
+            .setTitle(getString(R.string.dialog_title_custom_noti, getString(unitRes)))
+            .setView(editText)
+            .setPositiveButton(R.string.ok) { _, _ ->
+                mVM.confirmCustomNoti(type, editText.text.toString())
+            }
+            .setNegativeButton(R.string.cancel) { _, _ -> mVM.cancelCustomNoti(type) }
+            .setOnCancelListener { mVM.cancelCustomNoti(type) }
+            .create()
+
+        dialog.window?.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_STATE_VISIBLE)
+        dialog.show()
+        editText.requestFocus()
+    }
+    private fun showAddWidgetDialog() {
+        val context = requireContext()
+        val dialogView = layoutInflater.inflate(R.layout.dialog_add_widget, null)
+
+        val dialog = AlertDialog.Builder(context)
+            .setTitle(R.string.add_widget)
+            .setView(dialogView)
+            .setNegativeButton(R.string.cancel, null)
+            .create()
+
+        val widgets = listOf(
+            R.id.ll_add_resin_fixed to ResinWidget::class.java,
+            R.id.ll_add_resin_resizable to ResinWidgetResizable::class.java,
+            R.id.ll_add_mini to MiniWidget::class.java,
+            R.id.ll_add_detail to DetailWidget::class.java,
+            R.id.ll_add_talent to TalentWidget::class.java,
+            R.id.ll_add_trailblaze_power to TrailPowerWidget::class.java,
+            R.id.ll_add_hksr_detail to HKSRDetailWidget::class.java,
+            R.id.ll_add_battery to BatteryWidget::class.java,
+            R.id.ll_add_zzz_detail to ZZZDetailWidget::class.java
+        )
+
+        for ((viewId, widgetClass) in widgets) {
+            dialogView.findViewById<View>(viewId).setOnClickListener {
+                requestPinWidget(context, widgetClass)
+                dialog.dismiss()
+            }
+        }
+
+        dialog.show()
+    }
+
+    private fun requestPinWidget(context: Context, widgetClass: Class<out AppWidgetProvider>) {
+        val appWidgetManager = context.getSystemService(AppWidgetManager::class.java)
+        val widgetProvider = ComponentName(context, widgetClass)
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            if (appWidgetManager.isRequestPinAppWidgetSupported) {
+                appWidgetManager.requestPinAppWidget(widgetProvider, null, null)
+            } else {
+                makeToast(context, getString(R.string.msg_toast_widget_pin_not_supported))
+            }
+        } else {
+            makeToast(context, getString(R.string.msg_toast_widget_pin_supports_android_8))
+        }
+    }
     override fun handleEvents(event: Event) {
         super.handleEvents(event)
 
@@ -566,6 +701,8 @@ class MainFragment : BindingFragment<FragmentMainBinding, MainViewModel>() {
                 }
             }
 
+            is Event.ShowAddWidgetDialog -> showAddWidgetDialog()
+
             is Event.StartShutRefreshWorker -> {
                 log.e()
                 context?.let { context ->
@@ -577,7 +714,7 @@ class MainFragment : BindingFragment<FragmentMainBinding, MainViewModel>() {
             is Event.StartShutCheckInWorker -> {
                 log.e()
                 context?.let { context ->
-                    if (event.isValid) CheckInWorker.startWorkerOneTimeImmediately(context)
+                    if (event.isValid) CheckInWorker.startWorkerOneTimeImmediately(context, force = true)
                     else CheckInWorker.shutdownWorker(context)
                 }
             }

@@ -3,10 +3,8 @@ package danggai.app.presentation.ui.design.detail
 import android.os.Bundle
 import android.view.View
 import androidx.annotation.LayoutRes
-import androidx.appcompat.content.res.AppCompatResources
 import androidx.core.content.ContextCompat.getColor
 import androidx.core.graphics.ColorUtils
-import androidx.core.graphics.drawable.DrawableCompat
 import androidx.fragment.app.activityViewModels
 import dagger.hilt.android.AndroidEntryPoint
 import danggai.app.presentation.R
@@ -22,7 +20,6 @@ import danggai.domain.local.Preview
 import danggai.domain.local.TimeNotation
 import danggai.domain.network.dailynote.entity.Transformer
 import danggai.domain.network.dailynote.entity.TransformerTime
-import danggai.domain.util.Constant
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -61,26 +58,6 @@ class WidgetDesignDetailFragment :
         binding.widget.tvWeeklyBoss.text = context?.let { CommonFunction.convertIntToTimes(3, it) }
         binding.widgetHksr.tvEchoOfWar.text =
             context?.let { CommonFunction.convertIntToTimes(3, it) }
-        binding.widgetHksr.tvSimulatedUniverseCleared.text =
-            context?.let { CommonFunction.convertIntToTimes(0, it) }
-
-        when (mVM.sfWidgetTimeNotation.value) {
-            TimeNotation.DEFAULT,
-            TimeNotation.REMAIN_TIME -> binding.rbRemainTime.isChecked = true
-
-            TimeNotation.FULL_CHARGE_TIME -> binding.rbFullChargeTime.isChecked =
-                true
-
-            TimeNotation.DISABLE_TIME -> binding.rbDisableTime.isChecked = true
-            else -> binding.rbRemainTime.isChecked = true
-        }
-
-        when (mVM.sfWidgetTheme.value) {
-            Constant.PREF_WIDGET_THEME_AUTOMATIC -> binding.rbThemeAutomatic.isChecked = true
-            Constant.PREF_WIDGET_THEME_LIGHT -> binding.rbThemeLight.isChecked = true
-            Constant.PREF_WIDGET_THEME_DARK -> binding.rbThemeDark.isChecked = true
-            else -> binding.rbThemeAutomatic.isChecked = true
-        }
     }
 
     private fun initLv() {
@@ -89,10 +66,6 @@ class WidgetDesignDetailFragment :
                 mVM.sfWidgetTheme.collect {
                     context?.let { _context ->
                         log.e()
-                        val unwrappedDrawable =
-                            AppCompatResources.getDrawable(_context, R.drawable.rounded_square_5dp)
-                        val wrappedDrawable = DrawableCompat.wrap(unwrappedDrawable!!)
-
                         val isDarkTheme =
                             WidgetDesignUtils.isDarkTheme(_context, mVM.sfWidgetTheme.value)
 
@@ -117,25 +90,22 @@ class WidgetDesignDetailFragment :
                         )
 
                         WidgetDesignUtils.applyDetailWidgetColors(
-                            binding.widget,
+                            binding.widget.root,
                             bgColor,
                             mainFontColor,
-                            subFontColor,
-                            wrappedDrawable
+                            subFontColor
                         )
                         WidgetDesignUtils.applyDetailWidgetColors(
-                            binding.widgetHksr,
+                            binding.widgetHksr.root,
                             bgColor,
                             mainFontColor,
-                            subFontColor,
-                            wrappedDrawable
+                            subFontColor
                         )
                         WidgetDesignUtils.applyDetailWidgetColors(
-                            binding.widgetZzz,
+                            binding.widgetZzz.root,
                             bgColor,
                             mainFontColor,
-                            subFontColor,
-                            wrappedDrawable
+                            subFontColor
                         )
                     }
                 }
@@ -159,34 +129,29 @@ class WidgetDesignDetailFragment :
             launch {
                 mVM.sfTransparency.collect {
                     context?.let { _context ->
-                        val unwrappedDrawable =
-                            AppCompatResources.getDrawable(_context, R.drawable.rounded_square_5dp)
-                        val wrappedDrawable = DrawableCompat.wrap(unwrappedDrawable!!)
-
                         val isDarkTheme =
                             WidgetDesignUtils.isDarkTheme(_context, mVM.sfWidgetTheme.value)
 
                         val color: Int =
                             if (isDarkTheme) getColor(_context, R.color.black)
                             else getColor(_context, R.color.white)
+                        val bgColor = ColorUtils.setAlphaComponent(color, mVM.sfTransparency.value)
 
-                        DrawableCompat.setTint(
-                            wrappedDrawable,
-                            ColorUtils.setAlphaComponent(color, mVM.sfTransparency.value)
-                        )
-
-                        binding.widget.llRoot.background = wrappedDrawable
-                        binding.widgetHksr.llRoot.background = wrappedDrawable
-                        binding.widgetZzz.llRoot.background = wrappedDrawable
+                        binding.widget.llRoot.background =
+                            WidgetDesignUtils.makeWidgetBackground(_context, bgColor)
+                        binding.widgetHksr.llRoot.background =
+                            WidgetDesignUtils.makeWidgetBackground(_context, bgColor)
+                        binding.widgetZzz.llRoot.background =
+                            WidgetDesignUtils.makeWidgetBackground(_context, bgColor)
                     }
                 }
             }
 
             launch {
                 mVM.sfFontSizeDetail.collect {
-                    WidgetDesignUtils.setDetailWidgetFontSize(binding.widget, it)
-                    WidgetDesignUtils.setDetailWidgetFontSize(binding.widgetHksr, it)
-                    WidgetDesignUtils.setDetailWidgetFontSize(binding.widgetZzz, it)
+                    WidgetDesignUtils.setDetailWidgetFontSize(binding.widget.root, it)
+                    WidgetDesignUtils.setDetailWidgetFontSize(binding.widgetHksr.root, it)
+                    WidgetDesignUtils.setDetailWidgetFontSize(binding.widgetZzz.root, it)
                 }
             }
 
@@ -204,11 +169,11 @@ class WidgetDesignDetailFragment :
                             when (mVM.sfWidgetTimeNotation.value) {
                                 TimeNotation.DEFAULT,
                                 TimeNotation.REMAIN_TIME,
-                                -> {
+                                    -> {
                                     rlResinTime.visibility =
-                                        if (mVM.sfResinDataVisibility.value) View.VISIBLE else View.GONE
+                                        CommonFunction.getVisibility(mVM.sfResinDataVisibility.value)
                                     rlRealmCurrencyTime.visibility =
-                                        if (mVM.sfRealmCurrencyDataVisibility.value) View.VISIBLE else View.GONE
+                                        CommonFunction.getVisibility(mVM.sfRealmCurrencyDataVisibility.value)
 
                                     tvResinTimeTitle.text =
                                         _context.getString(R.string.until_fully_replenished)
@@ -220,9 +185,9 @@ class WidgetDesignDetailFragment :
 
                                 TimeNotation.FULL_CHARGE_TIME -> {
                                     rlResinTime.visibility =
-                                        if (mVM.sfResinDataVisibility.value) View.VISIBLE else View.GONE
+                                        CommonFunction.getVisibility(mVM.sfResinDataVisibility.value)
                                     rlRealmCurrencyTime.visibility =
-                                        if (mVM.sfRealmCurrencyDataVisibility.value) View.VISIBLE else View.GONE
+                                        CommonFunction.getVisibility(mVM.sfRealmCurrencyDataVisibility.value)
 
                                     tvResinTimeTitle.text =
                                         _context.getString(R.string.estimated_replenishment_time)
@@ -268,9 +233,9 @@ class WidgetDesignDetailFragment :
                             when (mVM.sfWidgetTimeNotation.value) {
                                 TimeNotation.DEFAULT,
                                 TimeNotation.REMAIN_TIME,
-                                -> {
+                                    -> {
                                     rlTrailblazePowerTime.visibility =
-                                        if (mVM.sfTrailBlazepowerDataVisibility.value) View.VISIBLE else View.GONE
+                                        CommonFunction.getVisibility(mVM.sfTrailBlazepowerDataVisibility.value)
 
                                     tvTrailblazePowerTimeTitle.text =
                                         _context.getString(R.string.until_fully_replenished)
@@ -280,7 +245,7 @@ class WidgetDesignDetailFragment :
 
                                 TimeNotation.FULL_CHARGE_TIME -> {
                                     rlTrailblazePowerTime.visibility =
-                                        if (mVM.sfTrailBlazepowerDataVisibility.value) View.VISIBLE else View.GONE
+                                        CommonFunction.getVisibility(mVM.sfTrailBlazepowerDataVisibility.value)
 
                                     tvTrailblazePowerTimeTitle.text =
                                         _context.getString(R.string.estimated_replenishment_time)
@@ -311,9 +276,9 @@ class WidgetDesignDetailFragment :
                             when (mVM.sfWidgetTimeNotation.value) {
                                 TimeNotation.DEFAULT,
                                 TimeNotation.REMAIN_TIME,
-                                -> {
+                                    -> {
                                     rlBatteryTime.visibility =
-                                        if (mVM.sfBatteryDataVisibility.value) View.VISIBLE else View.GONE
+                                        CommonFunction.getVisibility(mVM.sfBatteryDataVisibility.value)
 
                                     tvBatteryTimeTitle.text =
                                         _context.getString(R.string.until_fully_replenished)
@@ -321,7 +286,7 @@ class WidgetDesignDetailFragment :
 
                                 TimeNotation.FULL_CHARGE_TIME -> {
                                     rlBatteryTime.visibility =
-                                        if (mVM.sfBatteryDataVisibility.value) View.VISIBLE else View.GONE
+                                        CommonFunction.getVisibility(mVM.sfBatteryDataVisibility.value)
 
                                     tvBatteryTimeTitle.text =
                                         _context.getString(R.string.estimated_replenishment_time)
@@ -344,18 +309,20 @@ class WidgetDesignDetailFragment :
             }
 
             launch {
-                mVM.sfDetailUidVisibility.collect {
+                mVM.sfResinUidVisibility.collect {
                     log.e()
-                    binding.widget.tvUid.visibility = if (it) View.VISIBLE else View.GONE
-                    binding.widgetHksr.tvUid.visibility = if (it) View.VISIBLE else View.GONE
+                    binding.widget.tvUid.visibility = CommonFunction.getVisibility(it)
+                    binding.widgetHksr.tvUid.visibility = CommonFunction.getVisibility(it)
+                    binding.widgetZzz.tvUid.visibility = CommonFunction.getVisibility(it)
                 }
             }
 
             launch {
-                mVM.sfDetailNameVisibility.collect {
+                mVM.sfResinNameVisibility.collect {
                     log.e()
-                    binding.widget.tvName.visibility = if (it) View.VISIBLE else View.GONE
-                    binding.widgetHksr.tvName.visibility = if (it) View.VISIBLE else View.GONE
+                    binding.widget.tvName.visibility = CommonFunction.getVisibility(it)
+                    binding.widgetHksr.tvName.visibility = CommonFunction.getVisibility(it)
+                    binding.widgetZzz.tvName.visibility = CommonFunction.getVisibility(it)
                 }
             }
 
@@ -364,9 +331,9 @@ class WidgetDesignDetailFragment :
                 mVM.sfResinDataVisibility.collect {
                     log.e()
                     mVM.sfSelectedPreview.value = Preview.GENSHIN
-                    binding.widget.rlResin.visibility = if (it) View.VISIBLE else View.GONE
+                    binding.widget.rlResin.visibility = CommonFunction.getVisibility(it)
                     binding.widget.rlResinTime.visibility =
-                        if (it && mVM.sfWidgetTimeNotation.value != TimeNotation.DISABLE_TIME) View.VISIBLE else View.GONE
+                        CommonFunction.getVisibility(it && mVM.sfWidgetTimeNotation.value != TimeNotation.DISABLE_TIME)
                 }
             }
 
@@ -375,7 +342,7 @@ class WidgetDesignDetailFragment :
                     log.e()
                     mVM.sfSelectedPreview.value = Preview.GENSHIN
                     binding.widget.rlDailyCommission.visibility =
-                        if (it) View.VISIBLE else View.GONE
+                        CommonFunction.getVisibility(it)
                 }
             }
 
@@ -383,7 +350,7 @@ class WidgetDesignDetailFragment :
                 mVM.sfWeeklyBossDataVisibility.collect {
                     log.e()
                     mVM.sfSelectedPreview.value = Preview.GENSHIN
-                    binding.widget.rlWeeklyBoss.visibility = if (it) View.VISIBLE else View.GONE
+                    binding.widget.rlWeeklyBoss.visibility = CommonFunction.getVisibility(it)
                 }
             }
 
@@ -391,9 +358,9 @@ class WidgetDesignDetailFragment :
                 mVM.sfRealmCurrencyDataVisibility.collect {
                     log.e()
                     mVM.sfSelectedPreview.value = Preview.GENSHIN
-                    binding.widget.rlRealmCurrency.visibility = if (it) View.VISIBLE else View.GONE
+                    binding.widget.rlRealmCurrency.visibility = CommonFunction.getVisibility(it)
                     binding.widget.rlRealmCurrencyTime.visibility =
-                        if (it && mVM.sfWidgetTimeNotation.value != TimeNotation.DISABLE_TIME) View.VISIBLE else View.GONE
+                        CommonFunction.getVisibility(it && mVM.sfWidgetTimeNotation.value != TimeNotation.DISABLE_TIME)
                 }
             }
 
@@ -401,7 +368,7 @@ class WidgetDesignDetailFragment :
                 mVM.sfExpeditionDataVisibility.collect {
                     log.e()
                     mVM.sfSelectedPreview.value = Preview.GENSHIN
-                    binding.widget.rlExpedition.visibility = if (it) View.VISIBLE else View.GONE
+                    binding.widget.rlExpedition.visibility = CommonFunction.getVisibility(it)
                 }
             }
 
@@ -409,7 +376,7 @@ class WidgetDesignDetailFragment :
                 mVM.sfTransformerDataVisibility.collect {
                     log.e()
                     mVM.sfSelectedPreview.value = Preview.GENSHIN
-                    binding.widget.rlTransformer.visibility = if (it) View.VISIBLE else View.GONE
+                    binding.widget.rlTransformer.visibility = CommonFunction.getVisibility(it)
                 }
             }
 
@@ -419,9 +386,9 @@ class WidgetDesignDetailFragment :
                     log.e()
                     mVM.sfSelectedPreview.value = Preview.STARRAIL
                     binding.widgetHksr.rlTrailblazePower.visibility =
-                        if (it) View.VISIBLE else View.GONE
+                        CommonFunction.getVisibility(it)
                     binding.widgetHksr.rlTrailblazePowerTime.visibility =
-                        if (it && mVM.sfWidgetTimeNotation.value != TimeNotation.DISABLE_TIME) View.VISIBLE else View.GONE
+                        CommonFunction.getVisibility(it && mVM.sfWidgetTimeNotation.value != TimeNotation.DISABLE_TIME)
                 }
             }
 
@@ -430,7 +397,7 @@ class WidgetDesignDetailFragment :
                     log.e()
                     mVM.sfSelectedPreview.value = Preview.STARRAIL
                     binding.widgetHksr.rlReserveTrailblazePower.visibility =
-                        if (it) View.VISIBLE else View.GONE
+                        CommonFunction.getVisibility(it)
                 }
             }
 
@@ -439,7 +406,7 @@ class WidgetDesignDetailFragment :
                     log.e()
                     mVM.sfSelectedPreview.value = Preview.STARRAIL
                     binding.widgetHksr.rlDailyTraining.visibility =
-                        if (it) View.VISIBLE else View.GONE
+                        CommonFunction.getVisibility(it)
                 }
             }
 
@@ -447,7 +414,7 @@ class WidgetDesignDetailFragment :
                 mVM.sfEchoOfWarDataVisibility.collect {
                     log.e()
                     mVM.sfSelectedPreview.value = Preview.STARRAIL
-                    binding.widgetHksr.rlEchoOfWar.visibility = if (it) View.VISIBLE else View.GONE
+                    binding.widgetHksr.rlEchoOfWar.visibility = CommonFunction.getVisibility(it)
                 }
             }
 
@@ -456,18 +423,15 @@ class WidgetDesignDetailFragment :
                     log.e()
                     mVM.sfSelectedPreview.value = Preview.STARRAIL
                     binding.widgetHksr.rlSimulatedUniverse.visibility =
-                        if (it) View.VISIBLE else View.GONE
-                    binding.widgetHksr.rlSimulatedUniverseCleared.visibility =
-                        if (it && mVM.sfSimulatedUniverseClearTimeVisibility.value) View.VISIBLE else View.GONE
+                        CommonFunction.getVisibility(it)
                 }
             }
 
             launch {
-                mVM.sfSimulatedUniverseClearTimeVisibility.collect {
+                mVM.sfIsGridFightDataInvisible.collect {
                     log.e()
                     mVM.sfSelectedPreview.value = Preview.STARRAIL
-                    binding.widgetHksr.rlSimulatedUniverseCleared.visibility =
-                        if (mVM.sfSimulatedUniverseDataVisibility.value && it) View.VISIBLE else View.GONE
+                    binding.widgetHksr.rlGridFight.visibility = CommonFunction.getVisibility(!it)
                 }
             }
 
@@ -476,7 +440,7 @@ class WidgetDesignDetailFragment :
                     log.e()
                     mVM.sfSelectedPreview.value = Preview.STARRAIL
                     binding.widgetHksr.rlSynchronicityPoint.visibility =
-                        if (mVM.sfDivergentUniverseDataVisibility.value && it) View.VISIBLE else View.GONE
+                        CommonFunction.getVisibility(mVM.sfDivergentUniverseDataVisibility.value && it)
                 }
             }
 
@@ -484,7 +448,7 @@ class WidgetDesignDetailFragment :
                 mVM.sfAssignmentTimeDataVisibility.collect {
                     log.e()
                     mVM.sfSelectedPreview.value = Preview.STARRAIL
-                    binding.widgetHksr.rlAssignment.visibility = if (it) View.VISIBLE else View.GONE
+                    binding.widgetHksr.rlAssignment.visibility = CommonFunction.getVisibility(it)
                 }
             }
 
@@ -493,9 +457,9 @@ class WidgetDesignDetailFragment :
                 mVM.sfBatteryDataVisibility.collect {
                     log.e()
                     mVM.sfSelectedPreview.value = Preview.ZZZ
-                    binding.widgetZzz.rlBattery.visibility = if (it) View.VISIBLE else View.GONE
+                    binding.widgetZzz.rlBattery.visibility = CommonFunction.getVisibility(it)
                     binding.widgetZzz.rlBatteryTime.visibility =
-                        if (it && mVM.sfWidgetTimeNotation.value != TimeNotation.DISABLE_TIME) View.VISIBLE else View.GONE
+                        CommonFunction.getVisibility(it && mVM.sfWidgetTimeNotation.value != TimeNotation.DISABLE_TIME)
                 }
             }
 
@@ -504,7 +468,7 @@ class WidgetDesignDetailFragment :
                     log.e()
                     mVM.sfSelectedPreview.value = Preview.ZZZ
                     binding.widgetZzz.rlEngagementToday.visibility =
-                        if (it) View.VISIBLE else View.GONE
+                        CommonFunction.getVisibility(it)
                 }
             }
 
@@ -512,7 +476,7 @@ class WidgetDesignDetailFragment :
                 mVM.sfScratchCardDataVisibility.collect {
                     log.e()
                     mVM.sfSelectedPreview.value = Preview.ZZZ
-                    binding.widgetZzz.rlScratchCard.visibility = if (it) View.VISIBLE else View.GONE
+                    binding.widgetZzz.rlScratchCard.visibility = CommonFunction.getVisibility(it)
                 }
             }
 
@@ -521,7 +485,7 @@ class WidgetDesignDetailFragment :
                     log.e()
                     mVM.sfSelectedPreview.value = Preview.ZZZ
                     binding.widgetZzz.rlVideoStoreManagement.visibility =
-                        if (it) View.VISIBLE else View.GONE
+                        CommonFunction.getVisibility(it)
                 }
             }
 
@@ -530,7 +494,7 @@ class WidgetDesignDetailFragment :
                     log.e()
                     mVM.sfSelectedPreview.value = Preview.ZZZ
                     binding.widgetZzz.rlCoffee.visibility =
-                        if (it) View.VISIBLE else View.GONE
+                        CommonFunction.getVisibility(it)
                 }
             }
 
@@ -539,7 +503,7 @@ class WidgetDesignDetailFragment :
                     log.e()
                     mVM.sfSelectedPreview.value = Preview.ZZZ
                     binding.widgetZzz.rlRiduWeekly.visibility =
-                        if (it) View.VISIBLE else View.GONE
+                        CommonFunction.getVisibility(it)
                 }
             }
 
@@ -548,7 +512,18 @@ class WidgetDesignDetailFragment :
                     log.e()
                     mVM.sfSelectedPreview.value = Preview.ZZZ
                     binding.widgetZzz.rlMemberCard.visibility =
-                        if (it) View.VISIBLE else View.GONE
+                        CommonFunction.getVisibility(it)
+                    binding.widgetZzz.rlMemberCardPeriod.visibility =
+                        CommonFunction.getVisibility(it && !mVM.sfIsMemberCardPeriodInvisible.value)
+                }
+            }
+
+            launch {
+                mVM.sfIsMemberCardPeriodInvisible.collect {
+                    log.e()
+                    mVM.sfSelectedPreview.value = Preview.ZZZ
+                    binding.widgetZzz.rlMemberCardPeriod.visibility =
+                        CommonFunction.getVisibility(mVM.sfMemberCardDataVisibility.value && !it)
                 }
             }
 
@@ -557,7 +532,7 @@ class WidgetDesignDetailFragment :
                     log.e()
                     mVM.sfSelectedPreview.value = Preview.ZZZ
                     binding.widgetZzz.rlInvestigationPoint.visibility =
-                        if (it) View.VISIBLE else View.GONE
+                        CommonFunction.getVisibility(it)
                 }
             }
         }

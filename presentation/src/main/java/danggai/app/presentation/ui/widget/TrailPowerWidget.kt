@@ -54,7 +54,7 @@ class TrailPowerWidget() : AppWidgetProvider() {
                     throw e
                 }
 
-                RefreshWorker.startWorkerOneTime(context)
+                RefreshWorker.startWorkerPeriodic(context)
                 PreferenceManager.setLong(
                     context,
                     Constant.PREF_LAST_HONKAI_SR_FAIL_TIME,
@@ -80,12 +80,12 @@ class TrailPowerWidget() : AppWidgetProvider() {
 
         if (widgetId != -1 && uid.isNotEmpty()) {
             context.let {
-                PreferenceManager.setString(context, Constant.PREF_UID + "_$widgetId", uid)
+                PreferenceManager.setWidgetUid(context, widgetId, uid)
             }
         }
         if (widgetId != -1 && name.isNotEmpty()) {
             context.let {
-                PreferenceManager.setString(context, Constant.PREF_NAME + "_$widgetId", name)
+                PreferenceManager.setWidgetName(context, widgetId, name)
             }
         }
         when (action) {
@@ -122,7 +122,7 @@ class TrailPowerWidget() : AppWidgetProvider() {
         super.onDisabled(context)
         log.e()
         context?.let {
-            RefreshWorker.shutdownWorker(context)
+            if (!CommonFunction.hasRefreshWidget(context)) RefreshWorker.shutdownWorker(context)
         }
     }
 
@@ -162,15 +162,6 @@ class TrailPowerWidget() : AppWidgetProvider() {
             WidgetUtils.getWidgetConfigActivityIntent(context, appWidgetId)
         )
 
-        val manager: AppWidgetManager = AppWidgetManager.getInstance(context)
-        val awId = manager.getAppWidgetIds(
-            ComponentName(
-                context.applicationContext,
-                className
-            )
-        )
-
-        manager.updateAppWidget(awId, views)
 
         return views
     }
@@ -194,10 +185,10 @@ class TrailPowerWidget() : AppWidgetProvider() {
             WidgetDesignUtils.applyWidgetTheme(widgetDesign, _context, view)
 
             if (CommonFunction.isUidValidate(widgetId, context)) {
-                val uid = PreferenceManager.getString(context, Constant.PREF_UID + "_$widgetId")
-                val name = PreferenceManager.getString(context, Constant.PREF_NAME + "_$widgetId")
+                val uid = PreferenceManager.getWidgetUid(context, widgetId)
+                val name = PreferenceManager.getWidgetName(context, widgetId)
                 val recentSyncTimeString =
-                    PreferenceManager.getString(context, Constant.PREF_RECENT_SYNC_TIME + "_$uid")
+                    PreferenceManager.getRecentSyncTime(context, uid)
                         .ifEmpty {
                             TimeFunction.getSyncDateTimeString()
                         }

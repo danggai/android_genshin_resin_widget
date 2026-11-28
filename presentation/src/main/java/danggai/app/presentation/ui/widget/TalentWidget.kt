@@ -39,10 +39,7 @@ class TalentWidget() : AppWidgetProvider() {
         appWidgetIds.forEach { appWidgetId ->
             log.e(appWidgetId)
 
-            val paramType = PreferenceManager.getString(
-                context,
-                Constant.PREF_TELENT_WIDGET_TYPE + "_$appWidgetId"
-            )
+            val paramType = PreferenceManager.getTalentWidgetType(context, appWidgetId)
 
             log.e("paramType: $paramType")
             val serviceIntent = Intent(context, TalentWidgetItemService::class.java).apply {
@@ -79,11 +76,7 @@ class TalentWidget() : AppWidgetProvider() {
 
         if (widgetId != -1 && paramType.isNotEmpty()) {
             context.let {
-                PreferenceManager.setString(
-                    context,
-                    Constant.PREF_TELENT_WIDGET_TYPE + "_$widgetId",
-                    paramType
-                )
+                PreferenceManager.setTalentWidgetType(context, widgetId, paramType)
             }
         }
 
@@ -148,21 +141,9 @@ class TalentWidget() : AppWidgetProvider() {
             context,
             remoteViews,
             R.id.ll_sync,
-            WidgetUtils.getUpdateIntent(context, DetailWidget::class.java)
+            WidgetUtils.getTalentRefreshIntent(context)
         )
 
-        val manager: AppWidgetManager = AppWidgetManager.getInstance(context)
-        val awId = manager.getAppWidgetIds(
-            ComponentName(
-                context.applicationContext,
-                TalentWidget::class.java
-            )
-        )
-
-        awId.forEach { appWidgetId ->
-            log.e(appWidgetId)
-            manager.updateAppWidget(appWidgetId, remoteViews)
-        }
 
         return remoteViews
     }
@@ -197,10 +178,7 @@ class TalentWidget() : AppWidgetProvider() {
 
             WidgetDesignUtils.applyWidgetTheme(widgetDesign, _context, view)
 
-            val widgetType = PreferenceManager.getString(
-                context,
-                Constant.PREF_TELENT_WIDGET_TYPE + "_$widgetId"
-            )
+            val widgetType = PreferenceManager.getTalentWidgetType(context, widgetId)
 
             initViews()
 

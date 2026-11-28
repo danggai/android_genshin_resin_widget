@@ -59,7 +59,7 @@ class HKSRDetailWidget() : AppWidgetProvider() {
                     throw e
                 }
 
-                RefreshWorker.startWorkerOneTime(context)
+                RefreshWorker.startWorkerPeriodic(context)
                 PreferenceManager.setLong(
                     context,
                     Constant.PREF_LAST_HONKAI_SR_FAIL_TIME,
@@ -85,12 +85,12 @@ class HKSRDetailWidget() : AppWidgetProvider() {
 
         if (widgetId != -1 && uid.isNotEmpty()) {
             context.let {
-                PreferenceManager.setString(context, Constant.PREF_UID + "_$widgetId", uid)
+                PreferenceManager.setWidgetUid(context, widgetId, uid)
             }
         }
         if (widgetId != -1 && name.isNotEmpty()) {
             context.let {
-                PreferenceManager.setString(context, Constant.PREF_NAME + "_$widgetId", name)
+                PreferenceManager.setWidgetName(context, widgetId, name)
             }
         }
 
@@ -129,7 +129,7 @@ class HKSRDetailWidget() : AppWidgetProvider() {
         super.onDisabled(context)
         log.e()
         context?.let {
-            RefreshWorker.shutdownWorker(context)
+            if (!CommonFunction.hasRefreshWidget(context)) RefreshWorker.shutdownWorker(context)
         }
     }
 
@@ -172,6 +172,7 @@ class HKSRDetailWidget() : AppWidgetProvider() {
             R.id.iv_daily_training,
             R.id.iv_echo_of_war,
             R.id.iv_simulated_universe,
+            R.id.iv_grid_fight,
             R.id.iv_credit
         )
         WidgetUtils.setOnClickActivityPendingIntent(
@@ -188,15 +189,6 @@ class HKSRDetailWidget() : AppWidgetProvider() {
             WidgetUtils.getWidgetConfigActivityIntent(context, appWidgetId)
         )
 
-        val manager: AppWidgetManager = AppWidgetManager.getInstance(context)
-        val awId = manager.getAppWidgetIds(
-            ComponentName(
-                context.applicationContext,
-                className
-            )
-        )
-
-        manager.updateAppWidget(awId, views)
 
         return views
     }
@@ -220,10 +212,10 @@ class HKSRDetailWidget() : AppWidgetProvider() {
             WidgetDesignUtils.applyWidgetTheme(widgetDesign, _context, view)
 
             if (CommonFunction.isUidValidate(widgetId, context)) {
-                val uid = PreferenceManager.getString(context, Constant.PREF_UID + "_$widgetId")
-                val name = PreferenceManager.getString(context, Constant.PREF_NAME + "_$widgetId")
+                val uid = PreferenceManager.getWidgetUid(context, widgetId)
+                val name = PreferenceManager.getWidgetName(context, widgetId)
                 val recentSyncTimeString =
-                    PreferenceManager.getString(context, Constant.PREF_RECENT_SYNC_TIME + "_$uid")
+                    PreferenceManager.getRecentSyncTime(context, uid)
                         .ifEmpty { TimeFunction.getSyncDateTimeString() }
                 val recentSyncTimeDate =
                     SimpleDateFormat(Constant.DATE_FORMAT_SYNC_DATE_TIME).parse(recentSyncTimeString)
@@ -331,16 +323,18 @@ class HKSRDetailWidget() : AppWidgetProvider() {
                     )
 
                     setText(
-                        R.id.tv_simulated_universe_title_cleared,
-                        _context.getString(R.string.clear_count)
+                        R.id.tv_grid_fight_title,
+                        _context.getString(R.string.grid_fight)
                     )
                     setText(
-                        R.id.tv_simulated_universe_cleared,
-                        CommonFunction.convertIntToTimes(data.rogueClearCount, _context)
+                        R.id.tv_grid_fight,
+                        if (gridFightWeeklyMax == -1) _context.getString(R.string.widget_ui_transformer_not_obtained)
+                        else if (gridFightWeeklyCur == gridFightWeeklyMax) context.getString(R.string.done)
+                        else "$gridFightWeeklyCur/$gridFightWeeklyMax"
                     )
                     setVisibility(
-                        R.id.rl_simulated_universe_cleared,
-                        widgetDesign.simulatedUniverseDataVisibility && widgetDesign.simulatedUniverseClearTimeVisibility
+                        R.id.rl_grid_fight,
+                        !widgetDesign.isGridFightInvisible
                     )
 
                     setText(

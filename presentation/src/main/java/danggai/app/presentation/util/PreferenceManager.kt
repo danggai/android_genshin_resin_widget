@@ -3,6 +3,8 @@ package danggai.app.presentation.util
 import android.content.Context
 import android.content.SharedPreferences
 import com.google.gson.GsonBuilder
+import com.google.gson.JsonSyntaxException
+import danggai.domain.util.Constant
 import org.json.JSONArray
 import org.json.JSONException
 
@@ -181,7 +183,13 @@ object PreferenceManager {
         //JSON String was found which means object can be read.
         //We convert this JSON String to model object. Parameter "c" (of
         //type Class < T >" is used to cast.
-        return GsonBuilder().create().fromJson(value, T::class.java)
+        // JSON이 깨진 경우 크래시 대신 null을 반환해서 호출부가 기본값을 쓰도록 함
+        return try {
+            GsonBuilder().create().fromJson(value, T::class.java)
+        } catch (e: JsonSyntaxException) {
+            log.e("getT parse error key -> $key")
+            null
+        }
     }
 
     fun setIntArray(context: Context, key: String, values: ArrayList<Int>) {
@@ -238,4 +246,30 @@ object PreferenceManager {
         edit.clear()
         edit.apply()
     }
+    fun getWidgetUid(context: Context, widgetId: Int): String =
+        getString(context, Constant.PREF_UID + "_$widgetId")
+
+    fun setWidgetUid(context: Context, widgetId: Int, uid: String) =
+        setString(context, Constant.PREF_UID + "_$widgetId", uid)
+
+    fun getWidgetName(context: Context, widgetId: Int): String =
+        getString(context, Constant.PREF_NAME + "_$widgetId")
+
+    fun setWidgetName(context: Context, widgetId: Int, name: String) =
+        setString(context, Constant.PREF_NAME + "_$widgetId", name)
+
+    fun getMiniWidgetType(context: Context, widgetId: Int): String =
+        getString(context, Constant.PREF_MINI_WIDGET_TYPE + "_$widgetId")
+
+    fun setMiniWidgetType(context: Context, widgetId: Int, type: String) =
+        setString(context, Constant.PREF_MINI_WIDGET_TYPE + "_$widgetId", type)
+
+    fun getTalentWidgetType(context: Context, widgetId: Int): String =
+        getString(context, Constant.PREF_TELENT_WIDGET_TYPE + "_$widgetId")
+
+    fun setTalentWidgetType(context: Context, widgetId: Int, type: String) =
+        setString(context, Constant.PREF_TELENT_WIDGET_TYPE + "_$widgetId", type)
+
+    fun getRecentSyncTime(context: Context, uid: String): String =
+        getString(context, Constant.PREF_RECENT_SYNC_TIME + "_$uid")
 }

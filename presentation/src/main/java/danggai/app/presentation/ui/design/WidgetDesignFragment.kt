@@ -4,12 +4,12 @@ import android.appwidget.AppWidgetManager
 import android.appwidget.AppWidgetProvider
 import android.content.ComponentName
 import android.content.Context
-import android.content.Intent
 import android.os.Build
 import android.os.Bundle
 import android.view.View
 import androidx.annotation.LayoutRes
 import androidx.fragment.app.activityViewModels
+import com.google.android.material.bottomsheet.BottomSheetBehavior
 import com.google.android.material.tabs.TabLayoutMediator
 import dagger.hilt.android.AndroidEntryPoint
 import danggai.app.presentation.R
@@ -24,14 +24,13 @@ import danggai.app.presentation.ui.widget.BatteryWidget
 import danggai.app.presentation.ui.widget.DetailWidget
 import danggai.app.presentation.ui.widget.HKSRDetailWidget
 import danggai.app.presentation.ui.widget.ResinWidget
-import danggai.app.presentation.ui.widget.TalentWidget
 import danggai.app.presentation.ui.widget.TrailPowerWidget
 import danggai.app.presentation.ui.widget.ZZZDetailWidget
 import danggai.app.presentation.util.CommonFunction
+import danggai.app.presentation.util.WidgetUtils
 import danggai.app.presentation.util.log
 import danggai.domain.local.DesignTabType
 import danggai.domain.local.Preview
-import danggai.domain.util.Constant
 import kotlinx.coroutines.launch
 
 @AndroidEntryPoint
@@ -57,8 +56,23 @@ class WidgetDesignFragment : BindingFragment<FragmentWidgetDesignBinding, Widget
         }
 
         initTabLayout()
+        initCommonSheet()
 
         initSf()
+    }
+
+    override fun onPause() {
+        super.onPause()
+        mVM.saveIfChanged()
+    }
+
+    private fun initCommonSheet() {
+        val behavior = BottomSheetBehavior.from(binding.sheetCommon)
+        binding.llSheetHeader.setOnClickListener {
+            behavior.state =
+                if (behavior.state == BottomSheetBehavior.STATE_EXPANDED) BottomSheetBehavior.STATE_COLLAPSED
+                else BottomSheetBehavior.STATE_EXPANDED
+        }
     }
 
     private fun initTabLayout() {
@@ -83,25 +97,6 @@ class WidgetDesignFragment : BindingFragment<FragmentWidgetDesignBinding, Widget
         }.attach()
     }
 
-    private fun <T : AppWidgetProvider> requestPinWidget(context: Context, widgetClass: Class<T>) {
-        val appWidgetManager = context.getSystemService(AppWidgetManager::class.java)
-        val widgetProvider = ComponentName(context, widgetClass)
-
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O)
-            if (appWidgetManager.isRequestPinAppWidgetSupported) {
-                appWidgetManager.requestPinAppWidget(
-                    widgetProvider,
-                    null,
-                    null
-                )
-            } else {
-                makeToast(context, context.getString(R.string.msg_toast_widget_pin_not_supported))
-            }
-        else {
-            makeToast(context, context.getString(R.string.msg_toast_widget_pin_supports_android_8))
-        }
-    }
-
     private fun initSf() {
         viewLifecycleOwner.repeatOnLifeCycleStarted {
             launch {
@@ -109,38 +104,8 @@ class WidgetDesignFragment : BindingFragment<FragmentWidgetDesignBinding, Widget
                     context?.let { _context ->
                         log.e()
                         CommonFunction.sendBroadcastAllWidgetRefreshUI(_context)
-                        _context.sendBroadcast(
-                            Intent(_context, TalentWidget::class.java)
-                                .setAction(Constant.ACTION_TALENT_WIDGET_REFRESH)
-                        )
+                        _context.sendBroadcast(WidgetUtils.getTalentRefreshIntent(_context))
                     }
-                }
-            }
-
-            launch {
-                mVM.sfAddWidget.collect { preview ->
-                    val context = requireContext()
-                    val designTab = DesignTabType.fromPosition(binding.vpMain.currentItem)
-
-                    // 위젯 매핑 테이블 (디자인 탭 + 프리뷰에 따른 위젯 매핑)
-                    val widgetMap = mapOf(
-                        DesignTabType.STAMINA to mapOf(
-                            Preview.GENSHIN to ResinWidget::class.java,
-                            Preview.STARRAIL to TrailPowerWidget::class.java,
-                            Preview.ZZZ to BatteryWidget::class.java
-                        ),
-                        DesignTabType.DETAIL to mapOf(
-                            Preview.GENSHIN to DetailWidget::class.java,
-                            Preview.STARRAIL to HKSRDetailWidget::class.java,
-                            Preview.ZZZ to ZZZDetailWidget::class.java
-                        )
-                    )
-
-                    val widgetClass = widgetMap[designTab]?.get(preview)
-
-
-                    if (widgetClass !== null)
-                        requestPinWidget(context, widgetClass)
                 }
             }
 

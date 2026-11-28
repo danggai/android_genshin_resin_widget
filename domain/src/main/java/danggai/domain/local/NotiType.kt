@@ -1,6 +1,8 @@
 package danggai.domain.local
 
 sealed class NotiType {
+    object LoginExpired : NotiType()
+
     sealed class Genshin : NotiType() {
         object StaminaEach40 : Genshin()
         object Stamina180 : Genshin()
@@ -17,6 +19,10 @@ sealed class NotiType {
         object Stamina290 : StarRail()
         object StaminaCustom : StarRail()
         object ExpeditionDone : StarRail()
+        object DailyTrainingNotDone : StarRail()
+        object EchoOfWarNotDone : StarRail()
+        object ReserveStaminaFull : StarRail()
+        object PeriodScoreNotDone : StarRail()
     }
 
     sealed class ZZZ : NotiType() {
@@ -24,6 +30,11 @@ sealed class NotiType {
         object StaminaEach60 : ZZZ()
         object Stamina230 : ZZZ()
         object StaminaCustom : ZZZ()
+        object EngagementNotDone : ZZZ()
+        object BountyCommissionNotDone : ZZZ()
+        object MemberCardNotClaimed : ZZZ()
+        object MemberCardExpiring : ZZZ()
+        object CafeNotVisited : ZZZ()
     }
 
     sealed class CheckIn : NotiType() {

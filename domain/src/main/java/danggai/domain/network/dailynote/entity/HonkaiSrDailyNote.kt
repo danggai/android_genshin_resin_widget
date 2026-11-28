@@ -18,7 +18,7 @@ data class HonkaiSrDailyNote(
 }
 
 data class HonkaiSrDailyNoteData(
-    @SerializedName("accepted_expedition_num") val acceptedExpeditionNum: Int,  // 탐사 파견
+    @SerializedName("accepted_epedition_num") val acceptedExpeditionNum: Int,   // 탐사 파견 (서버 키 오타 그대로)
     @SerializedName("total_expedition_num") val totalExpeditionNum: Int,
     @SerializedName("expeditions") val expeditions: List<HonkaiSrExpedition>,
 
@@ -39,8 +39,17 @@ data class HonkaiSrDailyNoteData(
     @SerializedName("rogue_tourn_weekly_max") val rogueTournWeeklyMax: Int,
     @SerializedName("rogue_tourn_weekly_unlocked") val rogueTournWeeklyUnlocked: Boolean,
 
+    @SerializedName("grid_fight_weekly_cur") val gridFightWeeklyCur: Int,    // 화폐 전쟁
+    @SerializedName("grid_fight_weekly_max") val gridFightWeeklyMax: Int,
+
     @SerializedName("weekly_cocoon_cnt") val weeklyCocoonCnt: Int,             // 전쟁의 여운
     @SerializedName("weekly_cocoon_limit") val weeklyCocoonLimit: Int,
+
+    @SerializedName("stamina_full_ts") val staminaFullTs: Long = 0,            // 개척력 회복 완료 시각 (전적 페이지 "실시간 메모" 300/300)
+    @SerializedName("current_ts") val currentTs: Long = 0,                     // 서버 현재 시각
+    @SerializedName("rogue_tourn_exp_is_full") val rogueTournExpIsFull: Boolean = false,  // 차분화 우주 경험치 가득 참
+    @SerializedName("period_score") val periodScore: Int = 0,                  // 주기 점수 (실시간 메모 "주기 점수 0/18000")
+    @SerializedName("period_max_score") val periodMaxScore: Int = 0,
 ) {
     companion object {
         val EMPTY = HonkaiSrDailyNoteData(
@@ -64,6 +73,9 @@ data class HonkaiSrDailyNoteData(
             rogueTournWeeklyCur = -1,
             rogueTournWeeklyMax = -1,
             rogueTournWeeklyUnlocked = false,
+
+            gridFightWeeklyCur = -1,
+            gridFightWeeklyMax = -1,
 
             weeklyCocoonCnt = -1,
             weeklyCocoonLimit = -1,

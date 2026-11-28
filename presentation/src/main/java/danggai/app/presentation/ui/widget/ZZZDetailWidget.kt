@@ -64,12 +64,12 @@ class ZZZDetailWidget() : AppWidgetProvider() {
 
         if (widgetId != -1 && uid.isNotEmpty()) {
             context.let {
-                PreferenceManager.setString(context, Constant.PREF_UID + "_$widgetId", uid)
+                PreferenceManager.setWidgetUid(context, widgetId, uid)
             }
         }
         if (widgetId != -1 && name.isNotEmpty()) {
             context.let {
-                PreferenceManager.setString(context, Constant.PREF_NAME + "_$widgetId", name)
+                PreferenceManager.setWidgetName(context, widgetId, name)
             }
         }
 
@@ -100,7 +100,7 @@ class ZZZDetailWidget() : AppWidgetProvider() {
         super.onDisabled(context)
         log.e()
         context?.let {
-            RefreshWorker.shutdownWorker(context)
+            if (!CommonFunction.hasRefreshWidget(context)) RefreshWorker.shutdownWorker(context)
         }
     }
 
@@ -150,15 +150,6 @@ class ZZZDetailWidget() : AppWidgetProvider() {
             WidgetUtils.getWidgetConfigActivityIntent(context, appWidgetId)
         )
 
-        val manager: AppWidgetManager = AppWidgetManager.getInstance(context)
-        val awId = manager.getAppWidgetIds(
-            ComponentName(
-                context.applicationContext,
-                className
-            )
-        )
-
-        manager.updateAppWidget(awId, views)
 
         return views
     }
@@ -182,10 +173,10 @@ class ZZZDetailWidget() : AppWidgetProvider() {
             WidgetDesignUtils.applyWidgetTheme(widgetDesign, _context, view)
 
             if (CommonFunction.isUidValidate(widgetId, context)) {
-                val uid = PreferenceManager.getString(context, Constant.PREF_UID + "_$widgetId")
-                val name = PreferenceManager.getString(context, Constant.PREF_NAME + "_$widgetId")
+                val uid = PreferenceManager.getWidgetUid(context, widgetId)
+                val name = PreferenceManager.getWidgetName(context, widgetId)
                 val recentSyncTimeString =
-                    PreferenceManager.getString(context, Constant.PREF_RECENT_SYNC_TIME + "_$uid")
+                    PreferenceManager.getRecentSyncTime(context, uid)
                         .ifEmpty {
                             TimeFunction.getSyncDateTimeString()
                         }
@@ -246,18 +237,19 @@ class ZZZDetailWidget() : AppWidgetProvider() {
                         widgetDesign.engagementTodayDataVisibility
                     )
 
-                    // TODO(커피 관련 데이터추가 시 해제)
-                    setVisibility(R.id.rl_coffee, false)
-//                setText(
-//                    R.id.tv_coffee_title,
-//                    _context.getString(R.string.coffee)
-//                )
-//                setText(
-//                    R.id.tv_coffee,
-//                    if (vitality.current == vitality.max) _context.getString(R.string.done)
-//                    else "${vitality.current}/${vitality.max}"
-//                )
-//                setVisibility(R.id.rl_coffee, widgetDesign.coffeeDataVisibility)
+                    setText(R.id.tv_coffee_title, _context.getString(R.string.coffee))
+                    setText(
+                        R.id.tv_coffee,
+                        when (cafeState) {
+                            "CafeStateDone" -> _context.getString(R.string.done)
+                            "CafeStateNo" -> _context.getString(R.string.coffee_no)
+                            else -> "-"
+                        }
+                    )
+                    setVisibility(
+                        R.id.rl_coffee,
+                        widgetDesign.coffeeDataVisibility && cafeState != null
+                    )
 
                     setText(
                         R.id.tv_ridu_weekly_title,
@@ -265,27 +257,24 @@ class ZZZDetailWidget() : AppWidgetProvider() {
                     )
                     setText(
                         R.id.tv_ridu_weekly,
-                        if ((weeklyTask?.curPoint == weeklyTask?.maxPoint) && weeklyTask !== null) {
-                            _context.getString(R.string.done)
-                        } else {
-                            "${weeklyTask?.curPoint ?: "?"}/${weeklyTask?.maxPoint ?: "?"}"
-                        }
+                        weeklyTask?.let {
+                            if (it.curPoint == it.maxPoint) _context.getString(R.string.done)
+                            else "${it.curPoint}/${it.maxPoint}"
+                        } ?: "-"
                     )
                     setVisibility(R.id.rl_ridu_weekly, widgetDesign.riduWeeklyDataVisibility)
 
-                    val expDays: Int = (memberCard?.expTime ?: 0) / (60 * 60 * 24)
+                    val expDays: Int = (memberCard?.expTime?.toIntOrNull() ?: 0) / (60 * 60 * 24)
                     val expDaysString =
                         if (expDays < 1)
                             _context.getString(R.string.zzz_member_card_less_1day)
                         else _context.resources.getQuantityString(
                             R.plurals.zzz_member_card_days, expDays, expDays
                         )
-                    log.e(expDaysString)
-                    val dayText = if (memberCard?.isOpen == true) " ($expDaysString)" else ""
 
                     setText(
                         R.id.tv_member_card_title,
-                        _context.getString(R.string.zzz_member_card) + dayText
+                        _context.getString(R.string.zzz_member_card)
                     )
                     setText(
                         R.id.tv_member_card,
@@ -301,17 +290,29 @@ class ZZZDetailWidget() : AppWidgetProvider() {
                     )
                     setVisibility(R.id.rl_member_card, widgetDesign.memberCardDataVisibility)
 
+                    /* 남은 기간은 회원일 때만, 수령 여부 바로 아래 줄에 표시 */
+                    setText(
+                        R.id.tv_member_card_period_title,
+                        _context.getString(R.string.zzz_member_card_period)
+                    )
+                    setText(R.id.tv_member_card_period, expDaysString)
+                    setVisibility(
+                        R.id.rl_member_card_period,
+                        widgetDesign.memberCardDataVisibility
+                                && !widgetDesign.isMemberCardPeriodInvisible
+                                && memberCard?.isOpen == true
+                    )
+
                     setText(
                         R.id.tv_investigation_point_title,
-                        _context.getString(R.string.investigation_point)
+                        _context.getString(R.string.bounty_commission_progress)
                     )
                     setText(
                         R.id.tv_investigation_point,
-                        if ((surveyPoints?.num == surveyPoints?.total) && surveyPoints !== null) {
-                            _context.getString(R.string.done)
-                        } else {
-                            "${surveyPoints?.num ?: "?"}/${surveyPoints?.total ?: "?"}"
-                        }
+                        bountyCommission?.let {
+                            if (it.num >= it.total) _context.getString(R.string.done)
+                            else "${it.num}/${it.total}"
+                        } ?: "-"
                     )
                     setVisibility(
                         R.id.rl_investigation_point,

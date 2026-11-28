@@ -17,6 +17,7 @@ object NotificationMapper {
      */
     fun getNickname(notiType: NotiType, account: Account): String {
         return when (notiType) {
+            NotiType.LoginExpired -> account.nickname
             is NotiType.Genshin -> account.nickname
             is NotiType.StarRail -> account.honkai_sr_nickname
             is NotiType.ZZZ -> account.zzz_nickname
@@ -35,6 +36,7 @@ object NotificationMapper {
      */
     fun getNotiIcon(notiType: NotiType): Int {
         return when (notiType) {
+            NotiType.LoginExpired,
             is NotiType.Genshin,
             is NotiType.CheckIn._Genshin,
             NotiType.CheckIn.NotFound.AccountGenshin -> R.drawable.resin
@@ -57,6 +59,8 @@ object NotificationMapper {
      */
     fun getNotiTitle(context: Context, notiType: NotiType): String {
         return when (notiType) {
+            NotiType.LoginExpired -> context.getString(R.string.push_login_expired_title)
+
             NotiType.Genshin.StaminaEach40,
             NotiType.Genshin.Stamina180,
             NotiType.Genshin.StaminaCustom -> context.getString(R.string.push_resin_noti_title)
@@ -73,12 +77,22 @@ object NotificationMapper {
             -> context.getString(R.string.push_trail_power_noti_title)
 
             NotiType.StarRail.ExpeditionDone -> context.getString(R.string.push_assignment_title)
+            NotiType.StarRail.DailyTrainingNotDone -> context.getString(R.string.push_daily_training_title)
+            NotiType.StarRail.EchoOfWarNotDone -> context.getString(R.string.push_echo_of_war_title)
+            NotiType.StarRail.ReserveStaminaFull -> context.getString(R.string.push_reserve_full_title)
+            NotiType.StarRail.PeriodScoreNotDone -> context.getString(R.string.push_period_score_title)
 
             NotiType.ZZZ.StaminaEach40,
             NotiType.ZZZ.StaminaEach60,
             NotiType.ZZZ.Stamina230,
             NotiType.ZZZ.StaminaCustom,
             -> context.getString(R.string.push_battery_noti_title)
+            NotiType.ZZZ.EngagementNotDone -> context.getString(R.string.push_engagement_title)
+            NotiType.ZZZ.BountyCommissionNotDone -> context.getString(R.string.push_bounty_commission_title)
+            NotiType.ZZZ.MemberCardNotClaimed,
+            NotiType.ZZZ.MemberCardExpiring,
+            -> context.getString(R.string.push_member_card_title)
+            NotiType.ZZZ.CafeNotVisited -> context.getString(R.string.push_cafe_title)
 
             is NotiType.CheckIn._Genshin,
             NotiType.CheckIn.NotFound.AccountGenshin -> context.getString(R.string.push_genshin_checkin_title)
@@ -99,6 +113,11 @@ object NotificationMapper {
      */
     fun getNotiMsg(context: Context, notiType: NotiType, nickname: String, target: Int?): String {
         return when (notiType) {
+            NotiType.LoginExpired -> String.format(
+                context.getString(R.string.push_msg_login_expired),
+                nickname
+            )
+
             NotiType.Genshin.StaminaEach40 ->
                 when (target) {
                     Constant.MAX_RESIN + 40 -> String.format(
@@ -223,6 +242,52 @@ object NotificationMapper {
                 target
             )
 
+            NotiType.StarRail.DailyTrainingNotDone -> String.format(
+                context.getString(R.string.push_msg_daily_training_yet),
+                nickname
+            )
+
+            NotiType.StarRail.EchoOfWarNotDone -> String.format(
+                context.getString(R.string.push_msg_echo_of_war_yet),
+                nickname
+            )
+
+            NotiType.ZZZ.EngagementNotDone -> String.format(
+                context.getString(R.string.push_msg_engagement_yet),
+                nickname
+            )
+
+            NotiType.ZZZ.BountyCommissionNotDone -> String.format(
+                context.getString(R.string.push_msg_bounty_commission_yet),
+                nickname
+            )
+
+            NotiType.StarRail.ReserveStaminaFull -> String.format(
+                context.getString(R.string.push_msg_reserve_full),
+                nickname
+            )
+
+            NotiType.StarRail.PeriodScoreNotDone -> String.format(
+                context.getString(R.string.push_msg_period_score_yet),
+                nickname
+            )
+
+            NotiType.ZZZ.MemberCardNotClaimed -> String.format(
+                context.getString(R.string.push_msg_member_claim_yet),
+                nickname
+            )
+
+            NotiType.ZZZ.MemberCardExpiring -> String.format(
+                context.getString(R.string.push_msg_member_expire_soon),
+                nickname,
+                target
+            )
+
+            NotiType.ZZZ.CafeNotVisited -> String.format(
+                context.getString(R.string.push_msg_cafe_yet),
+                nickname
+            )
+
             NotiType.CheckIn._Genshin.Success -> String.format(
                 context.getString(R.string.push_msg_checkin_success_genshin),
                 nickname
@@ -314,6 +379,7 @@ object NotificationMapper {
     fun getNotiParams(context: Context, notiType: NotiType, account: Account): NotificationParams {
         val notificationId: Int
         val channelId: String
+        val channelName: String
         val channelDesc: String
         val priority: Int
 
@@ -326,12 +392,21 @@ object NotificationMapper {
             else NotificationCompat.PRIORITY_DEFAULT
 
         when (notiType) {
+            NotiType.LoginExpired -> {
+                notificationId = abs(account.genshin_uid.toInt()) + Constant.PREFIX_NOTI_ID_LOGIN_EXPIRED
+                channelId = Constant.PUSH_CHANNEL_LOGIN_EXPIRED_NOTI_ID
+                channelName = context.getString(R.string.push_channel_name_login_expired)
+                channelDesc = context.getString(R.string.push_login_expired_description)
+                priority = priorityDefault
+            }
+
             NotiType.Genshin.StaminaEach40,
             NotiType.Genshin.Stamina180,
             NotiType.Genshin.StaminaCustom,
             -> {
                 notificationId = abs(account.genshin_uid.toInt()) + Constant.PREFIX_NOTI_ID_STAMINA
                 channelId = Constant.PUSH_CHANNEL_RESIN_NOTI_ID
+                channelName = context.getString(R.string.push_channel_name_resin)
                 channelDesc = context.getString(R.string.push_resin_noti_description)
                 priority = priorityDefault
             }
@@ -339,6 +414,7 @@ object NotificationMapper {
             NotiType.Genshin.ExpeditionDone -> {
                 notificationId = System.currentTimeMillis().toInt()
                 channelId = Constant.PUSH_CHANNEL_EXPEDITION_NOTI_ID
+                channelName = context.getString(R.string.push_channel_name_expedition)
                 channelDesc = context.getString(R.string.push_expedition_description)
                 priority = priorityLow
             }
@@ -346,6 +422,7 @@ object NotificationMapper {
             NotiType.Genshin.RealmCurrencyFull -> {
                 notificationId = System.currentTimeMillis().toInt()
                 channelId = Constant.PUSH_CHANNEL_REALM_CURRENCY_NOTI_ID
+                channelName = context.getString(R.string.push_channel_name_realm_currency)
                 channelDesc = context.getString(R.string.push_realm_currency_description)
                 priority = priorityDefault
             }
@@ -353,6 +430,7 @@ object NotificationMapper {
             NotiType.Genshin.ParametricTransformerReached -> {
                 notificationId = System.currentTimeMillis().toInt()
                 channelId = Constant.PUSH_CHANNEL_PARAMETRIC_TRANSFORMER_NOTI_ID
+                channelName = context.getString(R.string.push_channel_name_param_trans)
                 channelDesc = context.getString(R.string.push_param_trans_description)
                 priority = priorityDefault
             }
@@ -360,6 +438,7 @@ object NotificationMapper {
             NotiType.Genshin.DailyCommissionNotDone -> {
                 notificationId = System.currentTimeMillis().toInt()
                 channelId = Constant.PUSH_CHANNEL_DAILY_COMMISSION_YET_NOTI_ID
+                channelName = context.getString(R.string.push_channel_name_daily_commission)
                 channelDesc = context.getString(R.string.push_daily_commission_description)
                 priority = priorityDefault
             }
@@ -367,6 +446,7 @@ object NotificationMapper {
             NotiType.Genshin.WeeklyBossNotDone -> {
                 notificationId = System.currentTimeMillis().toInt()
                 channelId = Constant.PUSH_CHANNEL_WEEKLY_BOSS_YET_NOTI_ID
+                channelName = context.getString(R.string.push_channel_name_weekly_boss)
                 channelDesc = context.getString(R.string.push_weekly_boss_description)
                 priority = priorityDefault
             }
@@ -378,6 +458,7 @@ object NotificationMapper {
                 notificationId =
                     abs(account.honkai_sr_uid.toInt()) + Constant.PREFIX_NOTI_ID_STAMINA
                 channelId = Constant.PUSH_CHANNEL_TRAIL_POWER_NOTI_ID
+                channelName = context.getString(R.string.push_channel_name_trail_power)
                 channelDesc = context.getString(R.string.push_trail_power_noti_description)
                 priority = priorityDefault
             }
@@ -385,6 +466,7 @@ object NotificationMapper {
             NotiType.StarRail.ExpeditionDone -> {
                 notificationId = System.currentTimeMillis().toInt()
                 channelId = Constant.PUSH_CHANNEL_EXPEDITION_NOTI_ID
+                channelName = context.getString(R.string.push_channel_name_expedition)
                 channelDesc = context.getString(R.string.push_assignment_description)
                 priority = priorityLow
             }
@@ -396,7 +478,81 @@ object NotificationMapper {
             -> {
                 notificationId = abs(account.zzz_uid.toInt()) + Constant.PREFIX_NOTI_ID_STAMINA
                 channelId = Constant.PUSH_CHANNEL_ZZZ_CHECK_IN_NOTI_ID
+                channelName = context.getString(R.string.push_channel_name_zzz)
                 channelDesc = context.getString(R.string.push_battery_noti_description)
+                priority = priorityDefault
+            }
+
+            NotiType.StarRail.DailyTrainingNotDone -> {
+                notificationId = System.currentTimeMillis().toInt()
+                channelId = Constant.PUSH_CHANNEL_DAILY_COMMISSION_YET_NOTI_ID
+                channelName = context.getString(R.string.push_channel_name_daily_commission)
+                channelDesc = context.getString(R.string.push_daily_commission_description)
+                priority = priorityDefault
+            }
+
+            NotiType.StarRail.EchoOfWarNotDone -> {
+                notificationId = System.currentTimeMillis().toInt()
+                channelId = Constant.PUSH_CHANNEL_WEEKLY_BOSS_YET_NOTI_ID
+                channelName = context.getString(R.string.push_channel_name_weekly_boss)
+                channelDesc = context.getString(R.string.push_weekly_boss_description)
+                priority = priorityDefault
+            }
+
+            NotiType.ZZZ.EngagementNotDone -> {
+                notificationId = System.currentTimeMillis().toInt()
+                channelId = Constant.PUSH_CHANNEL_DAILY_COMMISSION_YET_NOTI_ID
+                channelName = context.getString(R.string.push_channel_name_daily_commission)
+                channelDesc = context.getString(R.string.push_daily_commission_description)
+                priority = priorityDefault
+            }
+
+            NotiType.ZZZ.BountyCommissionNotDone -> {
+                notificationId = System.currentTimeMillis().toInt()
+                channelId = Constant.PUSH_CHANNEL_WEEKLY_BOSS_YET_NOTI_ID
+                channelName = context.getString(R.string.push_channel_name_weekly_boss)
+                channelDesc = context.getString(R.string.push_weekly_boss_description)
+                priority = priorityDefault
+            }
+
+            NotiType.StarRail.ReserveStaminaFull -> {
+                notificationId =
+                    abs(account.honkai_sr_uid.toInt()) + Constant.PREFIX_NOTI_ID_STAMINA
+                channelId = Constant.PUSH_CHANNEL_TRAIL_POWER_NOTI_ID
+                channelName = context.getString(R.string.push_channel_name_trail_power)
+                channelDesc = context.getString(R.string.push_trail_power_noti_description)
+                priority = priorityDefault
+            }
+
+            NotiType.StarRail.PeriodScoreNotDone -> {
+                notificationId = System.currentTimeMillis().toInt()
+                channelId = Constant.PUSH_CHANNEL_WEEKLY_BOSS_YET_NOTI_ID
+                channelName = context.getString(R.string.push_channel_name_weekly_boss)
+                channelDesc = context.getString(R.string.push_weekly_boss_description)
+                priority = priorityDefault
+            }
+
+            NotiType.ZZZ.MemberCardNotClaimed -> {
+                notificationId = System.currentTimeMillis().toInt()
+                channelId = Constant.PUSH_CHANNEL_DAILY_COMMISSION_YET_NOTI_ID
+                channelName = context.getString(R.string.push_channel_name_daily_commission)
+                channelDesc = context.getString(R.string.push_daily_commission_description)
+                priority = priorityDefault
+            }
+
+            NotiType.ZZZ.MemberCardExpiring -> {
+                notificationId = System.currentTimeMillis().toInt()
+                channelId = Constant.PUSH_CHANNEL_DAILY_COMMISSION_YET_NOTI_ID
+                channelName = context.getString(R.string.push_channel_name_daily_commission)
+                channelDesc = context.getString(R.string.push_daily_commission_description)
+                priority = priorityDefault
+            }
+
+            NotiType.ZZZ.CafeNotVisited -> {
+                notificationId = System.currentTimeMillis().toInt()
+                channelId = Constant.PUSH_CHANNEL_DAILY_COMMISSION_YET_NOTI_ID
+                channelName = context.getString(R.string.push_channel_name_daily_commission)
+                channelDesc = context.getString(R.string.push_daily_commission_description)
                 priority = priorityDefault
             }
 
@@ -405,6 +561,7 @@ object NotificationMapper {
             -> {
                 notificationId = abs(account.genshin_uid.toInt()) + Constant.PREFIX_NOTI_ID_CHECKIN
                 channelId = Constant.PUSH_CHANNEL_GENSHIN_CHECK_IN_NOTI_ID
+                channelName = context.getString(R.string.push_channel_name_genshin_checkin)
                 channelDesc = context.getString(R.string.push_genshin_checkin_description)
                 priority = priorityLow
             }
@@ -415,6 +572,7 @@ object NotificationMapper {
                 notificationId =
                     abs(account.genshin_uid.toInt()) + Constant.PREFIX_NOTI_ID_CHECKIN_HK3RD
                 channelId = Constant.PUSH_CHANNEL_HONKAI_3RD_CHECK_IN_NOTI_ID
+                channelName = context.getString(R.string.push_channel_name_honkai_3rd_checkin)
                 channelDesc = context.getString(R.string.push_honkai_3rd_checkin_description)
                 priority = priorityLow
             }
@@ -425,6 +583,7 @@ object NotificationMapper {
                 notificationId =
                     abs(account.genshin_uid.toInt()) + Constant.PREFIX_NOTI_ID_CHECKIN_HKSR
                 channelId = Constant.PUSH_CHANNEL_HONKAI_SR_CHECK_IN_NOTI_ID
+                channelName = context.getString(R.string.push_channel_name_honkai_sr_checkin)
                 channelDesc = context.getString(R.string.push_honkai_sr_checkin_description)
                 priority = priorityLow
             }
@@ -435,6 +594,7 @@ object NotificationMapper {
                 notificationId =
                     abs(account.genshin_uid.toInt()) + Constant.PREFIX_NOTI_ID_CHECKIN_ZZZ
                 channelId = Constant.PUSH_CHANNEL_ZZZ_CHECK_IN_NOTI_ID
+                channelName = context.getString(R.string.push_channel_name_zzz)
                 channelDesc = context.getString(R.string.push_zzz_checkin_description)
                 priority = priorityLow
             }
@@ -447,6 +607,6 @@ object NotificationMapper {
 //            }
         }
 
-        return NotificationParams(notificationId, channelId, channelDesc, priority)
+        return NotificationParams(notificationId, channelId, channelName, channelDesc, priority)
     }
 }

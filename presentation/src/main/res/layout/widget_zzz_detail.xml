@@ -46,7 +46,7 @@
                     android:textSize="10sp" />
 
                 <ImageView
-                    android:id="@+id/iv_refersh"
+                    android:id="@+id/iv_refresh"
                     android:layout_width="12dp"
                     android:layout_height="12dp"
                     android:layout_gravity="center_vertical"
@@ -193,7 +193,7 @@
                     android:layout_alignParentRight="true"
                     android:layout_centerVertical="true"
                     android:singleLine="true"
-                    android:text="1300/1300"
+                    android:text="@string/done"
                     android:textColor="@color/widget_font_main"
                     android:textSize="12sp" />
 
@@ -278,6 +278,46 @@
             </RelativeLayout>
 
             <RelativeLayout
+                android:id="@+id/rl_member_card_period"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content">
+
+                <ImageView
+                    android:id="@+id/iv_member_card_period"
+                    android:layout_width="16dp"
+                    android:layout_height="16dp"
+                    android:layout_alignParentLeft="true"
+                    android:layout_centerVertical="true"
+                    android:layout_marginRight="2dp"
+                    android:alpha="0"
+                    android:padding="1dp"
+                    android:scaleType="fitXY"
+                    android:src="@drawable/icon_polychrome" />
+
+                <TextView
+                    android:id="@+id/tv_member_card_period_title"
+                    style="@style/TextView"
+                    android:layout_centerVertical="true"
+                    android:layout_toLeftOf="@id/tv_member_card_period"
+                    android:layout_toRightOf="@id/iv_member_card_period"
+                    android:singleLine="true"
+                    android:text="@string/zzz_member_card_period"
+                    android:textColor="@color/widget_font_main"
+                    android:textSize="12sp" />
+
+                <TextView
+                    android:id="@+id/tv_member_card_period"
+                    style="@style/TextView"
+                    android:layout_alignParentRight="true"
+                    android:layout_centerVertical="true"
+                    android:singleLine="true"
+                    android:text="@string/zzz_member_card_less_1day"
+                    android:textColor="@color/widget_font_main"
+                    android:textSize="12sp" />
+
+            </RelativeLayout>
+
+            <RelativeLayout
                 android:id="@+id/rl_investigation_point"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
@@ -300,7 +340,7 @@
                     android:layout_toLeftOf="@id/tv_investigation_point"
                     android:layout_toRightOf="@id/iv_investigation_point"
                     android:singleLine="true"
-                    android:text="@string/investigation_point"
+                    android:text="@string/bounty_commission_progress"
                     android:textColor="@color/widget_font_main"
                     android:textSize="12sp" />
 
@@ -494,6 +534,7 @@
         android:layout_alignRight="@id/ll_root"
         android:layout_alignBottom="@id/ll_root"
         android:layout_marginRight="2dp"
+        android:layout_marginBottom="3dp"
         android:gravity="right">
 
         <TextView

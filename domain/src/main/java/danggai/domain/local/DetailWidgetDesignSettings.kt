@@ -11,7 +11,7 @@ data class DetailWidgetDesignSettings(
     val weeklyBossDataVisibility: Boolean,
     val realmCurrencyDataVisibility: Boolean,
     val expeditionDataVisibility: Boolean,
-    val transformerDataVisibility: Boolean = true,
+    val transformerDataVisibility: Boolean,
 
     val trailBlazepowerDataVisibility: Boolean,
     val reserveTrailBlazepowerDataVisibility: Boolean,
@@ -19,6 +19,7 @@ data class DetailWidgetDesignSettings(
     val echoOfWarDataVisibility: Boolean,
     val simulatedUniverseDataVisibility: Boolean,
     val simulatedUniverseClearTimeVisibility: Boolean,
+    val isGridFightInvisible: Boolean,
     val synchronicityPointVisibility: Boolean,
     val assignmentTimeDataVisibility: Boolean,
 
@@ -28,11 +29,12 @@ data class DetailWidgetDesignSettings(
     val videoStoreManagementDataVisibility: Boolean,
     val coffeeDataVisibility: Boolean,
     val riduWeeklyDataVisibility: Boolean,
-    val memberCardDataVisibility: Boolean = true,
+    val memberCardDataVisibility: Boolean,
+    val isMemberCardPeriodInvisible: Boolean,
     val investigationPointDataVisibility: Boolean,
 
-    val uidVisibility: Boolean = false,
-    val nameVisibility: Boolean = false,
+    val uidVisibility: Boolean,
+    val nameVisibility: Boolean,
     val fontSize: Int,
     val backgroundTransparency: Int
 ) {
@@ -54,6 +56,7 @@ data class DetailWidgetDesignSettings(
             echoOfWarDataVisibility = true,
             simulatedUniverseDataVisibility = true,
             simulatedUniverseClearTimeVisibility = true,
+            isGridFightInvisible = false,
             synchronicityPointVisibility = true,
             assignmentTimeDataVisibility = true,
 
@@ -63,6 +66,8 @@ data class DetailWidgetDesignSettings(
             videoStoreManagementDataVisibility = true,
             coffeeDataVisibility = true,
             riduWeeklyDataVisibility = true,
+            memberCardDataVisibility = true,
+            isMemberCardPeriodInvisible = false,
             investigationPointDataVisibility = true,
 
             uidVisibility = false,

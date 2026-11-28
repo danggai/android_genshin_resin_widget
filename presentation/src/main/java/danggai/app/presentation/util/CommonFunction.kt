@@ -11,19 +11,15 @@ import android.content.res.Configuration.UI_MODE_NIGHT_YES
 import android.os.Build
 import android.util.DisplayMetrics
 import android.view.Display
+import android.view.View
+import android.view.ViewGroup
+import android.widget.TextView
 import androidx.core.hardware.display.DisplayManagerCompat
 import com.google.firebase.crashlytics.CustomKeysAndValues
 import com.google.firebase.crashlytics.FirebaseCrashlytics
 import danggai.app.presentation.BuildConfig
 import danggai.app.presentation.R
-import danggai.app.presentation.ui.widget.BatteryWidget
-import danggai.app.presentation.ui.widget.DetailWidget
-import danggai.app.presentation.ui.widget.HKSRDetailWidget
-import danggai.app.presentation.ui.widget.MiniWidget
-import danggai.app.presentation.ui.widget.ResinWidget
-import danggai.app.presentation.ui.widget.ResinWidgetResizable
-import danggai.app.presentation.ui.widget.TrailPowerWidget
-import danggai.app.presentation.ui.widget.ZZZDetailWidget
+import danggai.app.presentation.ui.widget.WidgetClasses
 import danggai.domain.local.TalentDate
 import danggai.domain.local.TalentDays
 import danggai.domain.network.dailynote.entity.GenshinDailyNoteData
@@ -34,7 +30,9 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import java.math.BigInteger
 import java.security.MessageDigest
+import java.text.SimpleDateFormat
 import java.util.Calendar
+import java.util.Date
 import java.util.Locale
 import java.util.Random
 import java.util.TimeZone
@@ -74,6 +72,17 @@ object CommonFunction {
             .lowercase(Locale.getDefault())
     }
 
+    fun getHoyolabUid(cookie: String): String {
+        val cookieData = mutableMapOf<String, String>()
+
+        for (item in cookie.split(";")) {
+            val parsedKeyValue = item.trim().split("=")
+            if (parsedKeyValue.size == 2) cookieData[parsedKeyValue[0]] = parsedKeyValue[1]
+        }
+
+        return cookieData["ltuid"] ?: cookieData["ltuid_v2"] ?: cookieData["account_id_v2"] ?: ""
+    }
+
     fun getRandomNumber(min: Int, max: Int): Int {
         val random = Random()
         return random.nextInt(max) + min
@@ -82,30 +91,35 @@ object CommonFunction {
     fun sendBroadcastAllWidgetRefreshUI(context: Context) {
         log.e()
 
-        sendBroadcastAppWidgetUpdate<ResinWidget>(context)
-        sendBroadcastAppWidgetUpdate<ResinWidgetResizable>(context)
-        sendBroadcastAppWidgetUpdate<DetailWidget>(context)
-        sendBroadcastAppWidgetUpdate<MiniWidget>(context)
-        sendBroadcastAppWidgetUpdate<TrailPowerWidget>(context)
-        sendBroadcastAppWidgetUpdate<HKSRDetailWidget>(context)
-        sendBroadcastAppWidgetUpdate<BatteryWidget>(context)
-        sendBroadcastAppWidgetUpdate<ZZZDetailWidget>(context)
+        for (widgetClass in WidgetClasses.DAILY_NOTE) {
+            sendBroadcastAppWidgetUpdate(context, widgetClass)
+        }
     }
 
-    inline fun <reified T : AppWidgetProvider> sendBroadcastAppWidgetUpdate(context: Context) {
+    fun hasRefreshWidget(context: Context): Boolean {
+        val appWidgetManager = AppWidgetManager.getInstance(context)
+
+        for (widgetClass in WidgetClasses.DAILY_NOTE) {
+            val ids = appWidgetManager.getAppWidgetIds(ComponentName(context, widgetClass))
+            if (ids.isNotEmpty()) return true
+        }
+        return false
+    }
+
+    fun sendBroadcastAppWidgetUpdate(context: Context, widgetClass: Class<out AppWidgetProvider>) {
         val ids = AppWidgetManager.getInstance(context)
-            .getAppWidgetIds(ComponentName(context, T::class.java))
+            .getAppWidgetIds(ComponentName(context, widgetClass))
 
         CoroutineScope(Dispatchers.Main.immediate).launch {
 //            ids.onEach { id ->
-//                val intent = Intent(context, T::class.java)
+//                val intent = Intent(context, widgetClass)
 //                intent.action = AppWidgetManager.ACTION_APPWIDGET_UPDATE
 //
 //                intent.putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, id)
 //                context.sendBroadcast(intent)
 //                delay(100L)
 //            }
-            val intent = Intent(context, T::class.java)
+            val intent = Intent(context, widgetClass)
             intent.action = AppWidgetManager.ACTION_APPWIDGET_UPDATE
 
             intent.putExtra(AppWidgetManager.EXTRA_APPWIDGET_IDS, ids)
@@ -126,30 +140,33 @@ object CommonFunction {
         FirebaseCrashlytics.getInstance().setCustomKeys(keysAndValues)
     }
 
+    /* 중국 시간 기준 다음 hour시 01분까지 남은 시간(분)을 반환. 이미 지났으면 다음 날로 계산 */
     fun getTimeLeftUntilChinaTime(isAM: Boolean, hour: Int, startCalendar: Calendar): Long {
-        val targetCalendar = Calendar.getInstance()
-        targetCalendar.timeZone = TimeZone.getTimeZone(Constant.CHINA_TIMEZONE)
-        targetCalendar.set(Calendar.MINUTE, 1)
-        targetCalendar.set(Calendar.HOUR, hour)
-        targetCalendar.set(Calendar.AM_PM, if (isAM) Calendar.AM else Calendar.PM)
+        val targetCalendar = Calendar.getInstance(TimeZone.getTimeZone(Constant.CHINA_TIMEZONE)).apply {
+            timeInMillis = startCalendar.timeInMillis
+            set(Calendar.HOUR, hour)
+            set(Calendar.AM_PM, if (isAM) Calendar.AM else Calendar.PM)
+            set(Calendar.MINUTE, 1)
+            set(Calendar.SECOND, 0)
+            set(Calendar.MILLISECOND, 0)
+        }
 
-        if (startCalendar.get(Calendar.HOUR_OF_DAY) >= 1) targetCalendar.add(
-            Calendar.DAY_OF_YEAR,
-            1
-        )
+        if (targetCalendar.timeInMillis <= startCalendar.timeInMillis)
+            targetCalendar.add(Calendar.DAY_OF_YEAR, 1)
 
-        val delay = (targetCalendar.time.time - startCalendar.time.time) / 60000
+        val delay = (targetCalendar.timeInMillis - startCalendar.timeInMillis) / 60000
 
         log.e("now time -> ${startCalendar.time}")
         log.e("target time -> ${targetCalendar.time}")
         log.e("delayed -> ${delay / 60}h ${delay % 60}m")
 
-        return if (delay < 0) {
-            targetCalendar.add(Calendar.DAY_OF_YEAR, 1)
-            (targetCalendar.time.time - startCalendar.time.time) / 60000
-        } else {
-            delay
-        }
+        return delay
+    }
+
+    fun getChinaDate(): String {
+        val format = SimpleDateFormat(Constant.DATE_FORMAT_YEAR_MONTH_DATE)
+        format.timeZone = TimeZone.getTimeZone(Constant.CHINA_TIMEZONE)
+        return format.format(Date())
     }
 
     /* 중국 기준, 실제 시간보다 4시간 전 요일을 반환 함. */
@@ -161,26 +178,69 @@ object CommonFunction {
         return targetCalendar.get(Calendar.DAY_OF_WEEK)     // 1일 2월 3화 4수 5목 6금 7토
     }
 
+    val DETAIL_WIDGET_FIXED_TEXT_IDS = listOf(
+        R.id.tv_sync_time,
+        R.id.tv_disable,
+        R.id.tv_name,
+        R.id.tv_uid,
+    )
+
+    fun getDetailWidgetTextIds(root: View): List<Int> {
+        val textIds = mutableListOf<Int>()
+        collectDetailWidgetTextIds(root, textIds)
+        return textIds
+    }
+
+    private fun collectDetailWidgetTextIds(view: View, textIds: MutableList<Int>) {
+        if (view is TextView) {
+            val isFixed = view.id in DETAIL_WIDGET_FIXED_TEXT_IDS
+            if (view.id != View.NO_ID && !isFixed) {
+                textIds.add(view.id)
+            }
+        } else if (view is ViewGroup) {
+            for (i in 0 until view.childCount) {
+                collectDetailWidgetTextIds(view.getChildAt(i), textIds)
+            }
+        }
+    }
+
+    fun setTextColorByIds(root: View, ids: List<Int>, color: Int) {
+        for (id in ids) {
+            val textView = root.findViewById<TextView>(id)
+            if (textView != null) {
+                textView.setTextColor(color)
+            }
+        }
+    }
+
+    fun setTextSizeByIds(root: View, ids: List<Int>, size: Float) {
+        for (id in ids) {
+            val textView = root.findViewById<TextView>(id)
+            if (textView != null) {
+                textView.textSize = size
+            }
+        }
+    }
+
+    fun getVisibility(isVisible: Boolean): Int {
+        return if (isVisible) View.VISIBLE else View.GONE
+    }
+
     fun Context.isDarkMode(): Boolean {
         return resources.configuration.uiMode and UI_MODE_NIGHT_MASK == UI_MODE_NIGHT_YES
     }
 
+    /* 문자열 그대로 비교하면 "7200" > "28800" 처럼 사전순이 되므로 숫자로 변환해서 최댓값을 구함 */
     fun getExpeditionTime(dailyNote: GenshinDailyNoteData): String {
-        return try {
-            if (dailyNote.expeditions.isEmpty()) "0"
-            else dailyNote.expeditions.maxOf { it.remainedTime }
-        } catch (e: java.lang.Exception) {
-            "0"
-        }
+        return dailyNote.expeditions
+            .maxOfOrNull { it.remainedTime.toIntOrNull() ?: 0 }
+            ?.toString() ?: "0"
     }
 
     fun getExpeditionTime(data: HonkaiSrDataLocal): String {
-        return try {
-            if (data.dailyNote.expeditions.isEmpty()) "0"
-            else data.dailyNote.expeditions.maxOf { it.remainingTime.toString() }
-        } catch (e: java.lang.Exception) {
-            "0"
-        }
+        return data.dailyNote.expeditions
+            .maxOfOrNull { it.remainingTime }
+            ?.toString() ?: "0"
     }
 
     fun getDisplayMetrics(activity: Activity): DisplayMetrics { // Get the metrics
@@ -221,7 +281,7 @@ object CommonFunction {
     }
 
     fun isUidValidate(widgetId: Int, context: Context): Boolean {
-        val uid = PreferenceManager.getString(context, Constant.PREF_UID + "_$widgetId")
+        val uid = PreferenceManager.getWidgetUid(context, widgetId)
 
         return if (uid == "") { // uid 없이 처음 인입되는 경우
             if (PreferenceManager.getString(context, Constant.PREF_UID) == "") {
@@ -229,11 +289,7 @@ object CommonFunction {
                 false
             } else {    // 마이그레이션용
                 log.e("uid -> $uid")
-                PreferenceManager.setString(
-                    context,
-                    Constant.PREF_UID + "_$widgetId",
-                    PreferenceManager.getString(context, Constant.PREF_UID)
-                )
+                PreferenceManager.setWidgetUid(context, widgetId, PreferenceManager.getString(context, Constant.PREF_UID))
                 true
             }
         } else { // 정상
