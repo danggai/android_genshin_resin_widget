@@ -3,6 +3,7 @@ package danggai.app.presentation.ui.design
 import android.app.Activity
 import android.content.Intent
 import android.os.Bundle
+import androidx.activity.addCallback
 import androidx.activity.viewModels
 import androidx.annotation.LayoutRes
 import dagger.hilt.android.AndroidEntryPoint
@@ -35,6 +36,7 @@ class WidgetDesignActivity : BindingActivity<ActivityWidgetDesignBinding, Widget
         binding.vm = mVM
 
         if (savedInstanceState == null) initFragment()
+        initBackPressed()
     }
 
     private fun initFragment() {
@@ -43,15 +45,20 @@ class WidgetDesignActivity : BindingActivity<ActivityWidgetDesignBinding, Widget
             .commit()
     }
 
-    override fun onBackPressed() {
-        if (supportFragmentManager.findFragmentByTag(WidgetDesignSelectCharacterFragment.TAG) != null) {
-            log.e()
-            supportFragmentManager.beginTransaction()
-                .remove(supportFragmentManager.findFragmentByTag(WidgetDesignSelectCharacterFragment.TAG)!!)
-                .commit()
-        } else {
-            log.e()
-            super.onBackPressed()
+    private fun initBackPressed() {
+        onBackPressedDispatcher.addCallback(this) {
+            val selectFragment = supportFragmentManager.findFragmentByTag(WidgetDesignSelectCharacterFragment.TAG)
+            if (selectFragment != null) {
+                log.e()
+                supportFragmentManager.beginTransaction()
+                    .remove(selectFragment)
+                    .commit()
+            } else {
+                log.e()
+                isEnabled = false
+                onBackPressedDispatcher.onBackPressed()
+                isEnabled = true
+            }
         }
     }
 }

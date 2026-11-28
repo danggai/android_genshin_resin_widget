@@ -38,7 +38,7 @@ class WidgetDesignSelectCharacterFragment : BindingFragment<FragmentWidgetDesign
         viewLifecycleOwner.repeatOnLifeCycleStarted {
             launch {
                 mVM.sfFinishSelectFragment.collect {
-                    activity?.onBackPressed()
+                    activity?.onBackPressedDispatcher?.onBackPressed()
                 }
             }
         }

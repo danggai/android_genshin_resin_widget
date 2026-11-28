@@ -203,7 +203,6 @@ class TalentWidgetItemFactory(
             TalentArea.NATLAN -> R.drawable.icon_emblem_natlan
             TalentArea.NODKRAI -> R.drawable.icon_emblem_nodkrai
             TalentArea.SNEZHNAYA -> R.drawable.icon_emblem_snezhnaya
-            else -> R.drawable.icon_unknown
         }
     }
 

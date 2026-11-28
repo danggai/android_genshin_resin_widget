@@ -129,10 +129,10 @@ object NotificationUtils {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
                 context.packageManager.getPackageInfo(
                     packageName,
-                    PackageManager.PackageInfoFlags.of(PackageManager.GET_SIGNING_CERTIFICATES.toLong())
+                    PackageManager.PackageInfoFlags.of(0)
                 )
             } else {
-                context.packageManager.getPackageInfo(packageName, PackageManager.GET_SIGNATURES)
+                context.packageManager.getPackageInfo(packageName, 0)
             }
 
             log.e(packageName)
