@@ -96,8 +96,6 @@ object TimeFunction {
                 if (second == "0") context.getString(R.string.widget_ui_parameter_done)
                 else context.getString(R.string.widget_format_under_expedition)
             }
-
-            else -> ""
         }
     }
 
@@ -164,8 +162,6 @@ object TimeFunction {
                 // transformer == null
                 else context.getString(R.string.widget_ui_unknown)
             }
-
-            else -> ""
         }
     }
 

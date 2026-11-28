@@ -668,7 +668,6 @@ class NewHoyolabAccountViewModel @Inject constructor(
                     Server.EUROPE -> Constant.SERVER_OS_EURO
                     Server.USA -> Constant.SERVER_OS_USA
                     Server.CHT -> Constant.SERVER_OS_CHT
-                    else -> Constant.SERVER_OS_ASIA
                 },
                 sfHoyolabCookie.value,
                 CommonFunction.getGenshinDS()

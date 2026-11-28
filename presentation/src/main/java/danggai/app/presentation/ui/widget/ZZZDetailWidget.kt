@@ -105,7 +105,7 @@ class ZZZDetailWidget() : AppWidgetProvider() {
     }
 
     private fun setLocale(context: Context) {
-        val sLocale = Locale(
+        val sLocale = Locale.forLanguageTag(
             PreferenceManager.getString(
                 context,
                 Constant.PREF_LOCALE,

@@ -107,8 +107,6 @@ class CookieWebViewFragment : BindingFragment<FragmentCookieWebviewBinding, Cook
 
                 domStorageEnabled = true  // 로컬 스토리지 (localStorage) 사용여부
 
-                databaseEnabled = true
-
                 cacheMode = WebSettings.LOAD_NO_CACHE
 
                 loadWithOverviewMode = false
@@ -158,7 +156,6 @@ class CookieWebViewFragment : BindingFragment<FragmentCookieWebviewBinding, Cook
                             settings.apply {
                                 javaScriptEnabled = true
                                 domStorageEnabled = true
-                                databaseEnabled = true
                                 setSupportMultipleWindows(true)
                                 javaScriptCanOpenWindowsAutomatically = true
                                 userAgentString = getReplaceUserAgent(userAgentString)

@@ -11,7 +11,7 @@ import java.util.Locale
 
 object LocaleWrapper {
     fun wrap(context: Context): Context {
-        val sLocale = Locale(
+        val sLocale = Locale.forLanguageTag(
             PreferenceManager.getString(
                 context,
                 Constant.PREF_LOCALE,
