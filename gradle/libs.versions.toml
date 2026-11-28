@@ -1,7 +1,7 @@
 [versions]
 # Gradle Plugins
-buildGradle = "8.4.2"
-kotlinGradle = "1.9.24"
+buildGradle = "8.13.2"
+kotlinGradle = "2.2.21"
 googleService = "4.3.14"
 crashlyticsGradle = "2.9.2"
 gson = "2.10.1"
@@ -12,7 +12,7 @@ core = "1.15.0"
 appCompat = "1.7.0"
 activityKtx = "1.10.0"
 fragmentKtx = "1.8.5"
-material = "1.8.0-alpha01"
+material = "1.13.0"
 constraint = "2.1.0"
 lifecycle = "2.4.1"
 
@@ -25,7 +25,7 @@ rxJava = "2.2.17"
 rxKotlin = "2.4.0"
 
 # Dagger Hilt
-daggerHilt = "2.55"
+daggerHilt = "2.57.2"
 hilt = "1.2.0"
 javapoet = "1.13.0"
 
@@ -42,7 +42,7 @@ room = "2.4.3"
 googleAds = "23.1.0"
 
 # Worker
-worker = "2.7.1"
+worker = "2.11.2"
 
 # Ted Permission
 tedPermission = "3.3.0"

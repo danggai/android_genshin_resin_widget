@@ -8,9 +8,8 @@ repositories {
 }
 
 dependencies {
-    implementation("org.jetbrains.kotlin:kotlin-stdlib-jdk8:1.9.24")
-    implementation("org.jetbrains.kotlin:kotlin-gradle-plugin:1.9.24")
-    implementation("com.android.tools.build:gradle:8.4.2")
-    implementation("com.android.tools.build:gradle-api:8.4.2")
+    runtimeOnly("org.jetbrains.kotlin:kotlin-gradle-plugin:2.2.21")
+    runtimeOnly("com.android.tools.build:gradle:8.13.2")
+    runtimeOnly("com.android.tools.build:gradle-api:8.13.2")
     implementation("com.squareup:javapoet:1.13.0")
 }

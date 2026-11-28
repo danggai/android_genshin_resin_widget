@@ -1,4 +1,5 @@
 import dependency.Versions
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
     id("com.android.application")
@@ -48,10 +49,6 @@ android {
         targetCompatibility = JavaVersion.VERSION_21
     }
 
-    kotlinOptions {
-        jvmTarget = "21"
-    }
-
     buildFeatures {
         dataBinding = true
         viewBinding = true
@@ -99,4 +96,10 @@ dependencies {
     // Firebase Crashlytics
     implementation(platform(libs.firebase.bom))
     implementation(libs.firebase.crashlytics)
+}
+
+kotlin {
+    compilerOptions {
+        jvmTarget.set(JvmTarget.JVM_21)
+    }
 }
