@@ -487,7 +487,7 @@
 
     <!-- 패치노트 -->
     <string name="dialog_patch_note">%s 패치 노트</string>
-    <string name="dialog_msg_patch_note">- 원신 신규 캐릭터 추가\n- 로그인 만료 시 알림\n- 위젯이 밤사이 갱신을 멈추던 문제 수정\n- 화면 회전 후 입력창이 여러 번 뜨던 문제 수정\n- 안정성 개선</string>
+    <string name="dialog_msg_patch_note">- 쁘띠플래닛 자동 출석 추가\n- 안정성 개선</string>
     <string-array name="expire_days">
         <item>1일</item>
         <item>3일</item>

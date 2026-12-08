@@ -495,7 +495,7 @@
 
     <!-- 패치노트 -->
     <string name="dialog_patch_note">What\'s new in %s</string>
-    <string name="dialog_msg_patch_note">- Added new Genshin characters\n- Improved the notification permission request\n- Check-in success/failure notifications are now on by default\n- Fixed the server setting for ZZZ widget refresh</string>
+    <string name="dialog_msg_patch_note">- Added Petit Planet auto check-in\n- Stability improvements</string>
     <string-array name="expire_days">
         <item>1 day</item>
         <item>3 days</item>
