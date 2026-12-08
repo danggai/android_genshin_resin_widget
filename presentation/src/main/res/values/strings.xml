@@ -108,6 +108,7 @@
     <string name="btn_auto_check_in_enable_honkai_3rd">Honkai Impact 3rd</string>
     <string name="btn_auto_check_in_enable_honkai_sr">Honkai: Star Rail</string>
     <string name="btn_auto_check_in_enable_zzz">Zenless Zone Zero</string>
+    <string name="btn_auto_check_in_enable_petit_planet">Petit Planet</string>
 
     <string name="btn_start_check_in">Check-in on Save</string>
 
@@ -286,6 +287,13 @@
     <string name="push_msg_checkin_success_zzz">%s! Today\'s check-in is done!</string>
     <string name="push_msg_checkin_already_zzz">%s, you\'ve already checked in today! I\'ll do it again at 1am tomorrow!</string>
     <string name="push_msg_checkin_failed_zzz">%s, I failed the check-in.. I\'ll try again in half an hour!</string>
+    <string name="push_channel_name_petit_planet_checkin">Petit Planet</string>
+    <string name="push_petit_planet_checkin_title">Petit Planet Check-in Notification</string>
+    <string name="push_petit_planet_checkin_description">This is a notification to inform the daily check-in result of Petit Planet!</string>
+    <string name="push_msg_checkin_success_petit_planet">%s! Today\'s check-in is done!</string>
+    <string name="push_msg_checkin_already_petit_planet">%s, you\'ve already checked in today! I\'ll do it again at 1am tomorrow!</string>
+    <string name="push_msg_checkin_failed_petit_planet">%s, I failed the check-in.. I\'ll try again in half an hour!</string>
+    <string name="push_msg_checkin_captcha_petit_planet">%s! I can\'t check in automatically because of the verification step!\nPlease check in manually on HoYoLAB today! (Tap to open the check-in page)</string>
 
     <string name="push_msg_checkin_account_not_found">Check-in can\'t be performed because no in-game account is linked to this %s account. Auto check-in has been disabled.</string>
     <string name="push_msg_checkin_success_genshin_captcha">%s! I can\'t check in automatically because of the verification step!\nPlease check in manually on HoYoLAB today! (Tap to open the check-in page)</string>

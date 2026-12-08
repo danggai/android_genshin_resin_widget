@@ -679,6 +679,13 @@
                             android:text="@string/btn_auto_check_in_enable_zzz"
                             app:chipIconVisible="false" />
 
+                        <com.google.android.material.chip.Chip
+                            android:id="@+id/cb_enable_petit_planet_auto_check_in"
+                            style="@style/NotiChipBlue"
+                            android:checked="@={vm.sfEnablePetitPlanetAutoCheckIn}"
+                            android:text="@string/btn_auto_check_in_enable_petit_planet"
+                            app:chipIconVisible="false" />
+
                     </com.google.android.material.chip.ChipGroup>
 
                 </androidx.appcompat.widget.LinearLayoutCompat>

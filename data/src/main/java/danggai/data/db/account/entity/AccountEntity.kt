@@ -42,4 +42,6 @@ data class AccountEntity(
     val enableZZZCheckin: Boolean,
     @SerializedName("enableTotCheckin")
     val enableTotCheckin: Boolean,
+    @SerializedName("enablePetitPlanetCheckin")
+    val enablePetitPlanetCheckin: Boolean,
 )

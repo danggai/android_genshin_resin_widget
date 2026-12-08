@@ -117,7 +117,8 @@ class MainViewModel @Inject constructor(
             zzz = accountList.any { it.zzz_uid.isNotEmpty() },
             checkIn = accountList.any {
                 it.enable_genshin_checkin || it.enable_honkai3rd_checkin ||
-                        it.enable_honkai_sr_checkin || it.enable_zzz_checkin
+                        it.enable_honkai_sr_checkin || it.enable_zzz_checkin ||
+                        it.enable_petit_planet_checkin
             }
         )
 

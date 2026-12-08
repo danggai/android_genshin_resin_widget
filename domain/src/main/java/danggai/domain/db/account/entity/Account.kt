@@ -16,6 +16,7 @@ data class Account(
     val enable_honkai_sr_checkin: Boolean,  // 붕괴: 스타레일
     val enable_zzz_checkin: Boolean,                // 젠레스 존 제로
     val enable_tot_checkin: Boolean,        // 미해결사건부
+    val enable_petit_planet_checkin: Boolean,   // 쁘띠플래닛
 ) {
     companion object {
         val EMPTY = Account(
@@ -33,7 +34,8 @@ data class Account(
             enable_honkai3rd_checkin = false,
             enable_honkai_sr_checkin = false,
             enable_zzz_checkin = false,
-            enable_tot_checkin = false
+            enable_tot_checkin = false,
+            enable_petit_planet_checkin = false
         )
 
         val GUEST = Account(
@@ -51,7 +53,8 @@ data class Account(
             enable_honkai3rd_checkin = false,
             enable_honkai_sr_checkin = true,
             enable_zzz_checkin = true,
-            enable_tot_checkin = false
+            enable_tot_checkin = false,
+            enable_petit_planet_checkin = false
         )
     }
 }

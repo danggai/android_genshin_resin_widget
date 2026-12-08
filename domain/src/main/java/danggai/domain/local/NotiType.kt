@@ -63,6 +63,13 @@ sealed class NotiType {
             object Failed : _ZZZ()
         }
 
+        sealed class _PetitPlanet : CheckIn() {
+            object Success : _PetitPlanet()
+            object Already : _PetitPlanet()
+            object Failed : _PetitPlanet()
+            object CaptchaOccured : _PetitPlanet()
+        }
+
         sealed class NotFound : CheckIn() {
             object AccountGenshin : NotFound()
             object AccountHonkai3rd : NotFound()

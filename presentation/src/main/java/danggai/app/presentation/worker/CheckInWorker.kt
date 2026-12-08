@@ -688,6 +688,104 @@ class CheckInWorker @AssistedInject constructor(
         }.stateIn(CoroutineScope(Dispatchers.IO))
     }
 
+    private suspend fun checkInPetitPlanet(
+        account: Account,
+        lang: String,
+        actId: String,
+        cookie: String
+    ) = withContext(Dispatchers.IO) {
+        checkIn.petitPlanetInfo(
+            lang,
+            actId,
+            cookie,
+            onStart = { log.e() },
+            onComplete = { log.e() }
+        ).map {
+            when (it) {
+                is ApiResult.Success -> {
+                    when {
+                        it.data.retcode != Constant.RETCODE_SUCCESS ->
+                            onPetitPlanetFailed(account, it.code, it.data.retcode)
+
+                        it.data.data?.is_sign == true ->
+                            onPetitPlanetDone(account, NotiType.CheckIn._PetitPlanet.Already)
+
+                        else -> signPetitPlanet(account, lang, actId, cookie)
+                    }
+                }
+
+                is ApiResult.Failure -> onPetitPlanetFailed(account, it.code, null)
+
+                is ApiResult.Error,
+                is ApiResult.Null,
+                -> onPetitPlanetFailed(account, null, null)
+            }
+            it
+        }.stateIn(CoroutineScope(Dispatchers.IO))
+    }
+
+    private suspend fun signPetitPlanet(
+        account: Account,
+        lang: String,
+        actId: String,
+        cookie: String
+    ) = withContext(Dispatchers.IO) {
+        checkIn.petitPlanet(
+            lang,
+            actId,
+            cookie,
+            onStart = { log.e() },
+            onComplete = { log.e() }
+        ).map {
+            when (it) {
+                is ApiResult.Success -> {
+                    when {
+                        // 캡차: 오늘은 재시도 안 함
+                        it.data.data?.isRisk() == true -> {
+                            setCheckInDone(account, CHECKIN_TYPE_PETIT_PLANET)
+                            if (preference.getCheckInSettings().notiCheckInFailed)
+                                sendNoti(account, NotiType.CheckIn._PetitPlanet.CaptchaOccured)
+                        }
+
+                        it.data.retcode == Constant.RETCODE_SUCCESS ->
+                            onPetitPlanetDone(account, NotiType.CheckIn._PetitPlanet.Success)
+
+                        it.data.retcode == Constant.RETCODE_ERROR_CLAIMED_DAILY_REWARD ->
+                            onPetitPlanetDone(account, NotiType.CheckIn._PetitPlanet.Already)
+
+                        else -> onPetitPlanetFailed(account, it.code, it.data.retcode)
+                    }
+                }
+
+                is ApiResult.Failure -> onPetitPlanetFailed(account, it.code, null)
+
+                is ApiResult.Error,
+                is ApiResult.Null,
+                -> onPetitPlanetFailed(account, null, null)
+            }
+            it
+        }.stateIn(CoroutineScope(Dispatchers.IO))
+    }
+
+    private fun onPetitPlanetDone(account: Account, notiType: NotiType.CheckIn._PetitPlanet) {
+        log.e()
+        setCheckInDone(account, CHECKIN_TYPE_PETIT_PLANET)
+        if (preference.getCheckInSettings().notiCheckInSuccess) sendNoti(account, notiType)
+    }
+
+    private fun onPetitPlanetFailed(account: Account, metaCode: Int?, retcode: String?) {
+        log.e("metaCode: $metaCode, retcode: $retcode")
+        if (preference.getCheckInSettings().notiCheckInFailed)
+            sendNoti(account, NotiType.CheckIn._PetitPlanet.Failed)
+        CommonFunction.sendCrashlyticsApiLog(Constant.API_NAME_CHECK_IN, metaCode, retcode)
+
+        // 로그인 만료는 재시도해도 실패
+        val isNotLoggedIn = metaCode == Constant.META_CODE_UNAUTHORIZED ||
+                retcode == Constant.RETCODE_ERROR_NOT_LOGGED_IN ||
+                retcode == Constant.RETCODE_ERROR_NOT_LOGGED_IN_2
+        if (!isNotLoggedIn) needRetry = true
+    }
+
     private fun sendNoti(account: Account, notiType: NotiType.CheckIn) {
         log.e()
         val context = applicationContext
@@ -760,6 +858,7 @@ class CheckInWorker @AssistedInject constructor(
     val CHECKIN_TYPE_HONKAI_3RD = "HONKAI_3RD"
     val CHECKIN_TYPE_HONKAI_SR = "HONKAI_SR"
     val CHECKIN_TYPE_ZZZ = "ZZZ"
+    val CHECKIN_TYPE_PETIT_PLANET = "PETIT_PLANET"
 
     private fun getCheckInUid(account: Account, gameType: String): String =
         when (gameType) {
@@ -848,6 +947,13 @@ class CheckInWorker @AssistedInject constructor(
                             account = account,
                             lang = lang,
                             actId = Constant.OS_ZZZ_ACT_ID,
+                            cookie = account.cookie
+                        )
+                    if (account.enable_petit_planet_checkin && (force || !isCheckInDoneToday(account, CHECKIN_TYPE_PETIT_PLANET)))
+                        checkInPetitPlanet(
+                            account = account,
+                            lang = lang,
+                            actId = Constant.OS_PETIT_PLANET_ACT_ID,
                             cookie = account.cookie
                         )
                 }

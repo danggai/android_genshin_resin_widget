@@ -33,6 +33,12 @@ object Constant {
     const val OS_ZZZ_CHECK_IN_URL = "https://sg-public-api.hoyolab.com/event/luna/zzz/os/sign"
     const val OS_ZZZ_ACT_ID = "e202406031448091"
 
+    const val OS_PETIT_PLANET_INFO_URL = "https://sg-act-public-api.hoyolab.com/event/luna/hyg/os/info"
+    const val OS_PETIT_PLANET_CHECK_IN_URL = "https://sg-act-public-api.hoyolab.com/event/luna/hyg/os/sign"
+    const val OS_PETIT_PLANET_ACT_ID = "e202611201450041"
+    const val OS_PETIT_PLANET_CHECK_IN_PAGE_URL =
+        "https://act.hoyolab.com/planet/mx-community/signin/index.html#/pages/index?act_id=e202611201450041&biz=planet"
+
     const val HOW_CAN_I_GET_COOKIE_URL =
         "https://github.com/danggai/android_genshin_resin_widget/blob/master/how_to_get_hoyolab_cookie.md"
 
@@ -79,6 +85,7 @@ object Constant {
 
     const val META_CODE_SUCCESS = 200
     const val META_CODE_BAD_REQUEST = 400
+    const val META_CODE_UNAUTHORIZED = 401
     const val META_CODE_NOT_FOUND = 404
     const val META_CODE_CLIENT_ERROR = 444
     const val META_CODE_SERVER_ERROR = 500
@@ -157,6 +164,7 @@ object Constant {
     const val PREFIX_NOTI_ID_CHECKIN_HKSR = 4
     const val PREFIX_NOTI_ID_CHECKIN_ZZZ = 5
     const val PREFIX_NOTI_ID_LOGIN_EXPIRED = 6
+    const val PREFIX_NOTI_ID_CHECKIN_PETIT_PLANET = 7
 
 
     /* PREFERENCE */
@@ -313,6 +321,7 @@ object Constant {
     const val PUSH_CHANNEL_HONKAI_3RD_CHECK_IN_NOTI_ID = "PUSH_CHANNEL_HONKAI_3RD_CHECK_IN_NOTI_ID"
     const val PUSH_CHANNEL_HONKAI_SR_CHECK_IN_NOTI_ID = "PUSH_CHANNEL_HONKAI_SR_CHECK_IN_NOTI_ID"
     const val PUSH_CHANNEL_ZZZ_CHECK_IN_NOTI_ID = "PUSH_CHANNEL_HONKAI_ZZZ_CHECK_IN_NOTI_ID"
+    const val PUSH_CHANNEL_PETIT_PLANET_CHECK_IN_NOTI_ID = "PUSH_CHANNEL_PETIT_PLANET_CHECK_IN_NOTI_ID"
     const val PUSH_CHANNEL_EXPEDITION_NOTI_ID = "EXPEDITION_NOTIFICATION"
     const val PUSH_CHANNEL_REALM_CURRENCY_NOTI_ID = "REALM_CURRENCY_NOTIFICATION"
     const val PUSH_CHANNEL_PARAMETRIC_TRANSFORMER_NOTI_ID = "PARAMETRIC_TRANSFORMER_NOTIFICATION"
