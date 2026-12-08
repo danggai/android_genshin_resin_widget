@@ -29,6 +29,7 @@ object LocalDBModule {
             .addMigrations(MIGRATION_1_2)
             .addMigrations(MIGRATION_2_3)
             .addMigrations(MIGRATION_3_4)
+            .addMigrations(MIGRATION_4_5)
             .allowMainThreadQueries()
             .build()
     }
@@ -67,5 +68,11 @@ val MIGRATION_3_4 = object : Migration(3, 4) {
         database.execSQL("ALTER TABLE account ADD COLUMN zzzUid TEXT NOT NULL DEFAULT ''")
         database.execSQL("ALTER TABLE account ADD COLUMN zzzServer INTEGER NOT NULL DEFAULT 0")
         database.execSQL("ALTER TABLE account ADD COLUMN enableZZZCheckin INTEGER NOT NULL DEFAULT 0")
+    }
+}
+
+val MIGRATION_4_5 = object : Migration(4, 5) {
+    override fun migrate(database: SupportSQLiteDatabase) {
+        database.execSQL("ALTER TABLE account ADD COLUMN enablePetitPlanetCheckin INTEGER NOT NULL DEFAULT 0")
     }
 }

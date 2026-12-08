@@ -2,9 +2,11 @@ package danggai.data.network.checkin.remote.api
 
 import com.skydoves.sandwich.ApiResponse
 import danggai.domain.network.checkin.entity.CheckIn
+import danggai.domain.network.checkin.entity.CheckInPetitPlanet
 import danggai.domain.network.checkin.entity.CheckInZZZ
 import danggai.domain.util.Constant
 import retrofit2.http.Body
+import retrofit2.http.GET
 import retrofit2.http.Header
 import retrofit2.http.Headers
 import retrofit2.http.POST
@@ -107,6 +109,35 @@ interface CheckInApi {
         @Header("Cookie") cookie: String,
         @Header("Timestamp") timeStamp: Int = (System.currentTimeMillis() / 1000).toInt()
     ): ApiResponse<CheckInZZZ>
+
+    @Headers(
+        "Accept: application/json, text/plain, */*",
+        "Origin: https://act.hoyolab.com",
+        "Referer: https://act.hoyolab.com/",
+        "x-rpc-signgame: hyg",
+    )
+    @GET(Constant.OS_PETIT_PLANET_INFO_URL)
+    suspend fun petitPlanetInfo(
+        @Query("lang") lang: String,
+        @Query("act_id") actId: String,
+        @Header("x-rpc-lang") rpcLang: String,
+        @Header("Cookie") cookie: String,
+    ): ApiResponse<CheckInPetitPlanet>
+
+    @Headers(
+        "Accept: application/json, text/plain, */*",
+        "Content-Type: application/json;charset=UTF-8",
+        "Origin: https://act.hoyolab.com",
+        "Referer: https://act.hoyolab.com/",
+        "x-rpc-signgame: hyg",
+    )
+    @POST(Constant.OS_PETIT_PLANET_CHECK_IN_URL)
+    suspend fun petitPlanet(
+        @Query("lang") lang: String,
+        @Header("x-rpc-lang") rpcLang: String,
+        @Body body: Map<String, String>,
+        @Header("Cookie") cookie: String,
+    ): ApiResponse<CheckInPetitPlanet>
 }
 
 //verification: d69a5ee64100aca23432e55c12f42f1a1a15cd7e

@@ -55,6 +55,7 @@ class NewHoyolabAccountViewModel @Inject constructor(
     val sfEnableHonkai3rdAutoCheckIn = MutableStateFlow(false)
     val sfEnableHonkaiSrAutoCheckIn = MutableStateFlow(false)
     val sfEnableZZZAutoCheckIn = MutableStateFlow(false)
+    val sfEnablePetitPlanetAutoCheckIn = MutableStateFlow(false)
 
     val sfEnableStartCheckIn = MutableStateFlow(true)
 
@@ -391,7 +392,8 @@ class NewHoyolabAccountViewModel @Inject constructor(
                                     sfEnableHonkai3rdAutoCheckIn.value,
                                     sfEnableHonkaiSrAutoCheckIn.value,
                                     sfEnableZZZAutoCheckIn.value,
-                                    false
+                                    false,
+                                    sfEnablePetitPlanetAutoCheckIn.value
                                 )
 
                                 insertAccount(account)
@@ -652,7 +654,8 @@ class NewHoyolabAccountViewModel @Inject constructor(
                     enable_genshin_checkin = sfEnableGenshinAutoCheckIn.value,
                     enable_honkai3rd_checkin = sfEnableHonkai3rdAutoCheckIn.value,
                     enable_honkai_sr_checkin = sfEnableHonkaiSrAutoCheckIn.value,
-                    enable_zzz_checkin = sfEnableZZZAutoCheckIn.value
+                    enable_zzz_checkin = sfEnableZZZAutoCheckIn.value,
+                    enable_petit_planet_checkin = sfEnablePetitPlanetAutoCheckIn.value
                 )
             )
         } else {
@@ -701,6 +704,7 @@ class NewHoyolabAccountViewModel @Inject constructor(
                 sfEnableHonkai3rdAutoCheckIn.value = account.enable_honkai3rd_checkin
                 sfEnableHonkaiSrAutoCheckIn.value = account.enable_honkai_sr_checkin
                 sfEnableZZZAutoCheckIn.value = account.enable_zzz_checkin
+                sfEnablePetitPlanetAutoCheckIn.value = account.enable_petit_planet_checkin
 
                 if (account.genshin_uid.contains("-")) sfNoGenshinAccount.value = true
 

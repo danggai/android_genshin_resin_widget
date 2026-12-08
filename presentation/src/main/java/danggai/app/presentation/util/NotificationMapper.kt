@@ -24,6 +24,7 @@ object NotificationMapper {
 
             is NotiType.CheckIn._Genshin,
             is NotiType.CheckIn._Honkai3rd,
+            is NotiType.CheckIn._PetitPlanet,
             is NotiType.CheckIn.NotFound -> account.nickname
 
             is NotiType.CheckIn._StarRail -> account.honkai_sr_nickname
@@ -43,6 +44,8 @@ object NotificationMapper {
 
             is NotiType.CheckIn._Honkai3rd,
             NotiType.CheckIn.NotFound.AccountHonkai3rd -> R.drawable.resin
+
+            is NotiType.CheckIn._PetitPlanet -> R.drawable.resin
 
             is NotiType.StarRail,
             is NotiType.CheckIn._StarRail,
@@ -105,6 +108,8 @@ object NotificationMapper {
 
             is NotiType.CheckIn._ZZZ,
             NotiType.CheckIn.NotFound.AccountZZZ -> context.getString(R.string.push_zzz_checkin_title)
+
+            is NotiType.CheckIn._PetitPlanet -> context.getString(R.string.push_petit_planet_checkin_title)
         }
     }
 
@@ -359,6 +364,30 @@ object NotificationMapper {
                 nickname
             )
 
+            NotiType.CheckIn._PetitPlanet.Success
+            -> String.format(
+                context.getString(R.string.push_msg_checkin_success_petit_planet),
+                nickname
+            )
+
+            NotiType.CheckIn._PetitPlanet.Already
+            -> String.format(
+                context.getString(R.string.push_msg_checkin_already_petit_planet),
+                nickname
+            )
+
+            NotiType.CheckIn._PetitPlanet.Failed
+            -> String.format(
+                context.getString(R.string.push_msg_checkin_failed_petit_planet),
+                nickname
+            )
+
+            NotiType.CheckIn._PetitPlanet.CaptchaOccured
+            -> String.format(
+                context.getString(R.string.push_msg_checkin_captcha_petit_planet),
+                nickname
+            )
+
             is NotiType.CheckIn.NotFound -> String.format(
                 context.getString(R.string.push_msg_checkin_account_not_found),
                 nickname
@@ -596,6 +625,15 @@ object NotificationMapper {
                 channelId = Constant.PUSH_CHANNEL_ZZZ_CHECK_IN_NOTI_ID
                 channelName = context.getString(R.string.push_channel_name_zzz)
                 channelDesc = context.getString(R.string.push_zzz_checkin_description)
+                priority = priorityLow
+            }
+
+            is NotiType.CheckIn._PetitPlanet -> {
+                notificationId =
+                    abs(account.genshin_uid.toInt()) + Constant.PREFIX_NOTI_ID_CHECKIN_PETIT_PLANET
+                channelId = Constant.PUSH_CHANNEL_PETIT_PLANET_CHECK_IN_NOTI_ID
+                channelName = context.getString(R.string.push_channel_name_petit_planet_checkin)
+                channelDesc = context.getString(R.string.push_petit_planet_checkin_description)
                 priority = priorityLow
             }
 

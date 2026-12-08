@@ -6,6 +6,7 @@ import com.skydoves.sandwich.suspendOnSuccess
 import danggai.data.network.checkin.remote.api.CheckInApi
 import danggai.domain.core.ApiResult
 import danggai.domain.network.checkin.entity.CheckIn
+import danggai.domain.network.checkin.entity.CheckInPetitPlanet
 import danggai.domain.network.checkin.entity.CheckInZZZ
 import danggai.domain.network.checkin.repository.CheckInRepository
 import kotlinx.coroutines.CoroutineDispatcher
@@ -182,6 +183,74 @@ class CheckInRepositoryImpl @Inject constructor(
         response.suspendOnSuccess {
             emit(this.response.body()?.let {
                 ApiResult.Success<CheckInZZZ>(
+                    this.response.code(),
+                    it
+                )
+            } ?: ApiResult.Null())
+        }.suspendOnError {
+            emit(
+                ApiResult.Failure(
+                    this.response.code(),
+                    this.response.message()
+                )
+            )
+        }.suspendOnException {
+            emit(
+                ApiResult.Error(
+                    this.exception
+                )
+            )
+        }
+    }.onStart { onStart() }.onCompletion { onComplete() }.flowOn(ioDispatcher)
+
+    override suspend fun petitPlanetInfo(
+        lang: String,
+        actId: String,
+        cookie: String,
+        onStart: () -> Unit,
+        onComplete: () -> Unit
+    ) = flow<ApiResult<CheckInPetitPlanet>> {
+        val response = checkInApi.petitPlanetInfo(lang, actId, lang, cookie)
+
+        response.suspendOnSuccess {
+            emit(this.response.body()?.let {
+                ApiResult.Success<CheckInPetitPlanet>(
+                    this.response.code(),
+                    it
+                )
+            } ?: ApiResult.Null())
+        }.suspendOnError {
+            emit(
+                ApiResult.Failure(
+                    this.response.code(),
+                    this.response.message()
+                )
+            )
+        }.suspendOnException {
+            emit(
+                ApiResult.Error(
+                    this.exception
+                )
+            )
+        }
+    }.onStart { onStart() }.onCompletion { onComplete() }.flowOn(ioDispatcher)
+
+    override suspend fun petitPlanet(
+        lang: String,
+        actId: String,
+        cookie: String,
+        onStart: () -> Unit,
+        onComplete: () -> Unit
+    ) = flow<ApiResult<CheckInPetitPlanet>> {
+        val requestBody = mapOf(
+            "act_id" to actId
+        )
+
+        val response = checkInApi.petitPlanet(lang, lang, requestBody, cookie)
+
+        response.suspendOnSuccess {
+            emit(this.response.body()?.let {
+                ApiResult.Success<CheckInPetitPlanet>(
                     this.response.code(),
                     it
                 )

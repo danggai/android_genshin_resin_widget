@@ -2,6 +2,7 @@ package danggai.domain.network.checkin.usecase
 
 import danggai.domain.core.ApiResult
 import danggai.domain.network.checkin.entity.CheckIn
+import danggai.domain.network.checkin.entity.CheckInPetitPlanet
 import danggai.domain.network.checkin.entity.CheckInZZZ
 import danggai.domain.network.checkin.repository.CheckInRepository
 import kotlinx.coroutines.flow.Flow
@@ -80,6 +81,36 @@ class CheckInUseCase @Inject constructor(
         onComplete: () -> Unit
     ): Flow<ApiResult<CheckInZZZ>> =
         checkInRepository.zenlessZoneZero(
+            lang = lang,
+            actId = actId,
+            cookie = cookie,
+            onStart = onStart,
+            onComplete = onComplete
+        )
+
+    suspend fun petitPlanetInfo(
+        lang: String,
+        actId: String,
+        cookie: String,
+        onStart: () -> Unit,
+        onComplete: () -> Unit
+    ): Flow<ApiResult<CheckInPetitPlanet>> =
+        checkInRepository.petitPlanetInfo(
+            lang = lang,
+            actId = actId,
+            cookie = cookie,
+            onStart = onStart,
+            onComplete = onComplete
+        )
+
+    suspend fun petitPlanet(
+        lang: String,
+        actId: String,
+        cookie: String,
+        onStart: () -> Unit,
+        onComplete: () -> Unit
+    ): Flow<ApiResult<CheckInPetitPlanet>> =
+        checkInRepository.petitPlanet(
             lang = lang,
             actId = actId,
             cookie = cookie,

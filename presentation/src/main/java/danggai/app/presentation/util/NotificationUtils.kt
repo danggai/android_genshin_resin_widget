@@ -92,6 +92,13 @@ object NotificationUtils {
                 PendingIntent.FLAG_IMMUTABLE
             )
 
+            NotiType.CheckIn._PetitPlanet.CaptchaOccured -> PendingIntent.getActivity(
+                context,
+                0,
+                Intent(Intent.ACTION_VIEW, Uri.parse(Constant.OS_PETIT_PLANET_CHECK_IN_PAGE_URL)),
+                PendingIntent.FLAG_IMMUTABLE
+            )
+
             is NotiType.Genshin -> createPendingIntent(context, GENSHIN_PACKAGE_NAME_LIST)
 
             is NotiType.StarRail -> createPendingIntent(context, HONKAI_SR_PACKAGE_NAME_LIST)

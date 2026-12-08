@@ -19,7 +19,8 @@ fun mapToAccount(account: AccountEntity): Account {
         account.enableHonkai3rdCheckin,
         account.enableHonkaiSRCheckin,
         account.enableZZZCheckin,
-        account.enableTotCheckin
+        account.enableTotCheckin,
+        account.enablePetitPlanetCheckin
     )
 }
 
@@ -40,5 +41,6 @@ fun mapToAccountEntity(account: Account): AccountEntity {
         account.enable_honkai_sr_checkin,
         account.enable_zzz_checkin,
         account.enable_tot_checkin,
+        account.enable_petit_planet_checkin,
     )
 }
