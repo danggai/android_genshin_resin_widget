@@ -30,10 +30,12 @@ import danggai.domain.preference.repository.PreferenceManagerRepository
 import danggai.domain.util.Constant
 import io.reactivex.schedulers.Schedulers
 import io.reactivex.subjects.PublishSubject
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import java.net.ConnectException
@@ -826,11 +828,15 @@ class RefreshWorker @AssistedInject constructor(
                                 else -> Constant.SERVER_OS_ASIA
                             }
 
-                            refreshGenshinDailyNote(
-                                account,
-                                server,
-                                CommonFunction.getGenshinDS()
-                            )
+                            try {
+                                refreshGenshinDailyNote(
+                                    account,
+                                    server,
+                                    CommonFunction.getGenshinDS()
+                                )
+                            } catch (e: Exception) {
+                                onRefreshException(e)
+                            }
                         }
 
                         if (account.honkai_sr_uid.isNotBlank()) {
@@ -842,25 +848,32 @@ class RefreshWorker @AssistedInject constructor(
                                 else -> Constant.SERVER_PO_ASIA
                             }
 
+                            honkaiSrData = HonkaiSrDataLocal.EMPTY
 
-                            val firstDeferred = async {
-                                refreshHonkaiSrDailyNote(
-                                    account,
-                                    server,
-                                    CommonFunction.getGenshinDS()
-                                )
+                            try {
+                                coroutineScope {
+                                    val firstDeferred = async {
+                                        refreshHonkaiSrDailyNote(
+                                            account,
+                                            server,
+                                            CommonFunction.getGenshinDS()
+                                        )
+                                    }
+
+                                    val secondDeferred = async {
+                                        refreshHonkaiSrRogue(
+                                            account,
+                                            server,
+                                            CommonFunction.getGenshinDS()
+                                        )
+                                    }
+
+                                    awaitAll(firstDeferred, secondDeferred)
+                                }
+                                updateData(account, honkaiSrData)
+                            } catch (e: Exception) {
+                                onRefreshException(e)
                             }
-
-                            val secondDeferred = async {
-                                refreshHonkaiSrRogue(
-                                    account,
-                                    server,
-                                    CommonFunction.getGenshinDS()
-                                )
-                            }
-
-                            awaitAll(firstDeferred, secondDeferred)
-                            updateData(account, honkaiSrData)
                         }
 
                         if (account.zzz_uid.isNotEmpty()) {
@@ -872,7 +885,11 @@ class RefreshWorker @AssistedInject constructor(
                                 else -> Constant.SERVER_GF_ASIA
                             }
 
-                            refreshZZZDailyNote(account, server)
+                            try {
+                                refreshZZZDailyNote(account, server)
+                            } catch (e: Exception) {
+                                onRefreshException(e)
+                            }
                         }
 
                         if (isRetcodeFailed) {
@@ -903,6 +920,14 @@ class RefreshWorker @AssistedInject constructor(
             CommonFunction.sendBroadcastAllWidgetRefreshUI(applicationContext)
             return retryOrGiveUp()
         }
+    }
+
+    /* 한 게임에서 예외가 나도 다음 게임, 다음 계정은 계속 갱신 */
+    private fun onRefreshException(e: Exception) {
+        if (e is CancellationException) throw e
+
+        log.e(e.message.toString())
+        isRefreshFailed = true
     }
 
     private fun retryOrGiveUp(): Result {
