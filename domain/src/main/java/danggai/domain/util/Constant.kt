@@ -134,6 +134,10 @@ object Constant {
     /* API NAME */
 
     const val API_NAME_DAILY_NOTE = "Daily Note"
+    const val API_NAME_DAILY_NOTE_GENSHIN = "Daily Note Genshin"
+    const val API_NAME_DAILY_NOTE_HONKAI_SR = "Daily Note Honkai SR"
+    const val API_NAME_ROGUE_HONKAI_SR = "Rogue Honkai SR"
+    const val API_NAME_DAILY_NOTE_ZZZ = "Daily Note ZZZ"
     const val API_NAME_CHANGE_DATA_SWITCH = "Change Data Switch"
     const val API_NAME_GET_GAME_RECORD_CARD = "Get Game Record Card"
     const val API_NAME_CHARACTERS = "Characters"

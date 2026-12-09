@@ -122,8 +122,8 @@ class RefreshWorker @AssistedInject constructor(
                             else -> {
                                 log.e()
                                 isRetcodeFailed = true
-                                CommonFunction.sendCrashlyticsApiLog(
-                                    Constant.API_NAME_DAILY_NOTE,
+                                CommonFunction.recordCrashlyticsApiFailure(
+                                    Constant.API_NAME_DAILY_NOTE_GENSHIN,
                                     it.code,
                                     it.data.retcode
                                 )
@@ -134,8 +134,8 @@ class RefreshWorker @AssistedInject constructor(
                     is ApiResult.Failure -> {
                         log.e(it.message)
                         isRefreshFailed = true
-                        CommonFunction.sendCrashlyticsApiLog(
-                            Constant.API_NAME_DAILY_NOTE,
+                        CommonFunction.recordCrashlyticsApiFailure(
+                            Constant.API_NAME_DAILY_NOTE_GENSHIN,
                             it.code,
                             null
                         )
@@ -147,7 +147,7 @@ class RefreshWorker @AssistedInject constructor(
                         log.e()
                         isRefreshFailed = true
                         CommonFunction.sendCrashlyticsApiLog(
-                            Constant.API_NAME_DAILY_NOTE,
+                            Constant.API_NAME_DAILY_NOTE_GENSHIN,
                             null,
                             null
                         )
@@ -192,8 +192,8 @@ class RefreshWorker @AssistedInject constructor(
                             else -> {
                                 log.e()
                                 isRetcodeFailed = true
-                                CommonFunction.sendCrashlyticsApiLog(
-                                    Constant.API_NAME_DAILY_NOTE,
+                                CommonFunction.recordCrashlyticsApiFailure(
+                                    Constant.API_NAME_DAILY_NOTE_HONKAI_SR,
                                     it.code,
                                     it.data.retcode.toString()
                                 )
@@ -204,8 +204,8 @@ class RefreshWorker @AssistedInject constructor(
                     is ApiResult.Failure -> {
                         log.e(it.message)
                         isRefreshFailed = true
-                        CommonFunction.sendCrashlyticsApiLog(
-                            Constant.API_NAME_DAILY_NOTE,
+                        CommonFunction.recordCrashlyticsApiFailure(
+                            Constant.API_NAME_DAILY_NOTE_HONKAI_SR,
                             it.code,
                             null
                         )
@@ -217,7 +217,7 @@ class RefreshWorker @AssistedInject constructor(
                         log.e()
                         isRefreshFailed = true
                         CommonFunction.sendCrashlyticsApiLog(
-                            Constant.API_NAME_DAILY_NOTE,
+                            Constant.API_NAME_DAILY_NOTE_HONKAI_SR,
                             null,
                             null
                         )
@@ -258,8 +258,8 @@ class RefreshWorker @AssistedInject constructor(
                             else -> {
                                 log.e()
                                 isRetcodeFailed = true
-                                CommonFunction.sendCrashlyticsApiLog(
-                                    Constant.API_NAME_DAILY_NOTE,
+                                CommonFunction.recordCrashlyticsApiFailure(
+                                    Constant.API_NAME_ROGUE_HONKAI_SR,
                                     it.code,
                                     it.data.retcode.toString()
                                 )
@@ -270,8 +270,8 @@ class RefreshWorker @AssistedInject constructor(
                     is ApiResult.Failure -> {
                         log.e(it.message)
                         isRefreshFailed = true
-                        CommonFunction.sendCrashlyticsApiLog(
-                            Constant.API_NAME_DAILY_NOTE,
+                        CommonFunction.recordCrashlyticsApiFailure(
+                            Constant.API_NAME_ROGUE_HONKAI_SR,
                             it.code,
                             null
                         )
@@ -283,7 +283,7 @@ class RefreshWorker @AssistedInject constructor(
                         log.e()
                         isRefreshFailed = true
                         CommonFunction.sendCrashlyticsApiLog(
-                            Constant.API_NAME_DAILY_NOTE,
+                            Constant.API_NAME_ROGUE_HONKAI_SR,
                             null,
                             null
                         )
@@ -319,8 +319,8 @@ class RefreshWorker @AssistedInject constructor(
                             else -> {
                                 log.e()
                                 isRetcodeFailed = true
-                                CommonFunction.sendCrashlyticsApiLog(
-                                    Constant.API_NAME_DAILY_NOTE,
+                                CommonFunction.recordCrashlyticsApiFailure(
+                                    Constant.API_NAME_DAILY_NOTE_ZZZ,
                                     it.code,
                                     it.data.retcode.toString()
                                 )
@@ -331,8 +331,8 @@ class RefreshWorker @AssistedInject constructor(
                     is ApiResult.Failure -> {
                         log.e(it.message)
                         isRefreshFailed = true
-                        CommonFunction.sendCrashlyticsApiLog(
-                            Constant.API_NAME_DAILY_NOTE,
+                        CommonFunction.recordCrashlyticsApiFailure(
+                            Constant.API_NAME_DAILY_NOTE_ZZZ,
                             it.code,
                             null
                         )
@@ -344,7 +344,7 @@ class RefreshWorker @AssistedInject constructor(
                         log.e()
                         isRefreshFailed = true
                         CommonFunction.sendCrashlyticsApiLog(
-                            Constant.API_NAME_DAILY_NOTE,
+                            Constant.API_NAME_DAILY_NOTE_ZZZ,
                             null,
                             null
                         )
@@ -927,6 +927,7 @@ class RefreshWorker @AssistedInject constructor(
         if (e is CancellationException) throw e
 
         log.e(e.message.toString())
+        CommonFunction.recordCrashlyticsException(e)
         isRefreshFailed = true
     }
 
