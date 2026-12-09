@@ -175,16 +175,16 @@ class NewHoyolabAccountViewModel @Inject constructor(
                                             sfZZZNickname.value = recordCard.nickname
 
                                             when (recordCard.region) {
-                                                Constant.SERVER_PO_ASIA -> sfZZZServer.value =
+                                                Constant.SERVER_GF_ASIA -> sfZZZServer.value =
                                                     Server.ASIA
 
-                                                Constant.SERVER_PO_USA -> sfZZZServer.value =
+                                                Constant.SERVER_GF_USA -> sfZZZServer.value =
                                                     Server.USA
 
-                                                Constant.SERVER_PO_EURO -> sfZZZServer.value =
+                                                Constant.SERVER_GF_EURO -> sfZZZServer.value =
                                                     Server.EUROPE
 
-                                                Constant.SERVER_PO_CHT -> sfZZZServer.value =
+                                                Constant.SERVER_GF_CHT -> sfZZZServer.value =
                                                     Server.CHT
                                             }
 
