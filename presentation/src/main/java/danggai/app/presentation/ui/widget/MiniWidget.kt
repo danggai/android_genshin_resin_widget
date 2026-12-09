@@ -231,12 +231,12 @@ class MiniWidget() : AppWidgetProvider() {
     ) {
         appWidgetIds.forEach { appWidgetId ->
             log.e()
-            val view = RemoteViews(context.packageName, R.layout.widget_resin_resizable)
+            val view = RemoteViews(context.packageName, R.layout.widget_mini)
 
             view.setViewVisibility(R.id.pb_loading, View.VISIBLE)
-            view.setViewVisibility(R.id.iv_resin, View.INVISIBLE)
             view.setViewVisibility(R.id.ll_resin, View.INVISIBLE)
-            view.setViewVisibility(R.id.ll_bottom, View.INVISIBLE)
+            view.setViewVisibility(R.id.ll_realm_currency, View.INVISIBLE)
+            view.setViewVisibility(R.id.ll_transformer, View.INVISIBLE)
             view.setViewVisibility(R.id.ll_disable, View.GONE)
 
             appWidgetManager.updateAppWidget(appWidgetId, view)

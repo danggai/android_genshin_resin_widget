@@ -398,7 +398,7 @@ class ZZZDetailWidget() : AppWidgetProvider() {
     ) {
         appWidgetIds.forEach { appWidgetId ->
             log.e()
-            val view = RemoteViews(context.packageName, R.layout.widget_hksr_detail_fixed)
+            val view = RemoteViews(context.packageName, R.layout.widget_zzz_detail)
 
             view.setViewVisibility(R.id.pb_loading, View.VISIBLE)
             view.setViewVisibility(R.id.ll_body, View.INVISIBLE)
