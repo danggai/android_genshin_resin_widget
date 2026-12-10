@@ -138,6 +138,28 @@ object CommonFunction {
         FirebaseCrashlytics.getInstance().setCustomKeys(keysAndValues)
     }
 
+    /* 갱신 실패 원인 파악용 non-fatal 기록. 로그인 만료는 알림이 따로 있으므로 제외 */
+    fun recordCrashlyticsApiFailure(apiName: String, metaCode: Int?, retCode: String?) {
+        if (BuildConfig.DEBUG) return
+
+        when (retCode) {
+            Constant.RETCODE_ERROR_NOT_LOGGED_IN,
+            Constant.RETCODE_ERROR_NOT_LOGGED_IN_2,
+            Constant.RETCODE_ERROR_NOT_LOGGED_IN_3 -> return
+        }
+
+        sendCrashlyticsApiLog(apiName, metaCode, retCode)
+        FirebaseCrashlytics.getInstance().recordException(
+            Exception("$apiName failed (meta code: $metaCode, ret code: $retCode)")
+        )
+    }
+
+    fun recordCrashlyticsException(e: Exception) {
+        if (BuildConfig.DEBUG) return
+
+        FirebaseCrashlytics.getInstance().recordException(e)
+    }
+
     /* 중국 시간 기준 다음 hour시 01분까지 남은 시간(분)을 반환. 이미 지났으면 다음 날로 계산 */
     fun getTimeLeftUntilChinaTime(isAM: Boolean, hour: Int, startCalendar: Calendar): Long {
         val targetCalendar = Calendar.getInstance(TimeZone.getTimeZone(Constant.CHINA_TIMEZONE)).apply {
