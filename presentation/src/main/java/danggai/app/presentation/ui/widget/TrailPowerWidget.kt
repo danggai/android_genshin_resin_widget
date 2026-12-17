@@ -207,6 +207,7 @@ class TrailPowerWidget() : AppWidgetProvider() {
                     context,
                     Constant.PREF_HONKAI_SR_DAILY_NOTE_DATA + "_$uid"
                 ) ?: HonkaiSrDataLocal.EMPTY
+                val dailyNote = CommonFunction.getHonkaiSrDailyNote(data)
 
                 view.setViewVisibility(
                     R.id.tv_uid,
@@ -222,10 +223,10 @@ class TrailPowerWidget() : AppWidgetProvider() {
 
                 setVisibility(R.id.ll_error, data.isError)
 
-                view.setTextViewText(R.id.tv_trail_power, data.dailyNote.currentStamina.toString())
+                view.setTextViewText(R.id.tv_trail_power, dailyNote.currentStamina.toString())
                 view.setTextViewText(
                     R.id.tv_trail_power_max,
-                    "/" + data.dailyNote.maxStamina.toString()
+                    "/" + dailyNote.maxStamina.toString()
                 )
 
                 view.setViewVisibility(
@@ -239,20 +240,20 @@ class TrailPowerWidget() : AppWidgetProvider() {
                         TimeNotation.DEFAULT,
                         TimeNotation.REMAIN_TIME -> TimeFunction.secondToRemainTime(
                             _context,
-                            data.dailyNote.staminaRecoverTime,
+                            dailyNote.staminaRecoverTime,
                             timeType = Constant.TIME_TYPE_MAX
                         )
 
                         TimeNotation.FULL_CHARGE_TIME -> TimeFunction.getSecondsLaterTime(
                             _context,
                             recentSyncTimeDate,
-                            data.dailyNote.staminaRecoverTime,
+                            dailyNote.staminaRecoverTime,
                             Constant.TIME_TYPE_MAX
                         )
 
                         else -> TimeFunction.secondToRemainTime(
                             _context,
-                            data.dailyNote.staminaRecoverTime,
+                            dailyNote.staminaRecoverTime,
                             timeType = Constant.TIME_TYPE_MAX
                         )
                     }
