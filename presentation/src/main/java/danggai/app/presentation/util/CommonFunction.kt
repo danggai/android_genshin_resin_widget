@@ -21,6 +21,7 @@ import danggai.app.presentation.ui.widget.WidgetClasses
 import danggai.domain.local.TalentDate
 import danggai.domain.local.TalentDays
 import danggai.domain.network.dailynote.entity.GenshinDailyNoteData
+import danggai.domain.network.dailynote.entity.HonkaiSrDailyNoteData
 import danggai.domain.network.dailynote.entity.HonkaiSrDataLocal
 import danggai.domain.util.Constant
 import kotlinx.coroutines.CoroutineScope
@@ -236,9 +237,15 @@ object CommonFunction {
     }
 
     fun getExpeditionTime(data: HonkaiSrDataLocal): String {
-        return data.dailyNote.expeditions
+        return getHonkaiSrDailyNote(data).expeditions
             .maxOfOrNull { it.remainingTime }
             ?.toString() ?: "0"
+    }
+
+    /* 저장된 JSON에 dailyNote가 없으면 Gson이 non-null 필드에도 null을 넣으므로 빈 데이터로 대체 */
+    fun getHonkaiSrDailyNote(data: HonkaiSrDataLocal): HonkaiSrDailyNoteData {
+        val dailyNote: HonkaiSrDailyNoteData? = data.dailyNote
+        return dailyNote ?: HonkaiSrDailyNoteData.EMPTY
     }
 
     fun getDisplayMetrics(activity: Activity): DisplayMetrics {

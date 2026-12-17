@@ -256,7 +256,7 @@ class HKSRDetailWidget() : AppWidgetProvider() {
 
                 setVisibility(R.id.ll_error, data.isError)
 
-                with(data.dailyNote) {
+                with(CommonFunction.getHonkaiSrDailyNote(data)) {
                     setText(
                         R.id.tv_trailblaze_power_title,
                         _context.getString(R.string.trailblaze_power)
