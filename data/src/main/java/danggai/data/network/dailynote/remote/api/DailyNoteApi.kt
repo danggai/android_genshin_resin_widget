@@ -90,7 +90,6 @@ interface DailyNoteApi {
 
     @Headers(
         "Accept: */*",
-        "Accept-Encoding: gzip, deflate, br",
         "Accept-Language: ko-KR,ko;q=0.9,en-US;q=0.8,en;q=0.7",
         "Content-Type: application/json",
         "Origin: https://act.hoyolab.com",
