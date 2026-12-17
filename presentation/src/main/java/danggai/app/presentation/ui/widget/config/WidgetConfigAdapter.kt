@@ -57,7 +57,7 @@ class WidgetConfigAdapter(
                     holder.binding.tvNickname.apply { this.text = nickname }
                 }
 
-                CoroutineScope(Dispatchers.IO).launch {
+                CoroutineScope(Dispatchers.Main).launch {
                     vm.sfSelectedAccount.collect {
                         holder.binding.cb.isChecked = vm.sfSelectedAccount.value == items[position]
                     }
